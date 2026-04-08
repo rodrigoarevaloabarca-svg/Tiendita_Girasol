@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - Completar Pedido | Tiendita Girasol{% endblock %}
+
+{% block og_title %}Checkout - Tiendita Girasol{% endblock %}
+{% block twitter_title %}Checkout | Tiendita Girasol{% endblock %}
+{% block og_description %}Completa tu pedido de impresión digital{% endblock %}
+
+{% block content %}
+<section class="py-32 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen" x-data="checkoutForm()" x-init="init()" role="main" aria-label="Proceso de checkout">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl font-headline font-black text-soft-black dark:text-dark-on-surface mb-8 fade-up">Checkout</h1>
+
+        <div class="flex items-center justify-center mb-12 fade-up">
+            <template x-for="(step, index) in steps" :key="index">
+                <div class="flex items-center">
+                    <div class="flex items-center gap-2">
+                        <div :class="currentStep > index + 1 ? 'sunflower-gradient text-white' : currentStep === index + 1 ? 'sunflower-gradient text-white' : 'bg-surface-container-high dark:bg-dark-surface-container-high text-on-surface-variant dark:text-dark-on-surface-variant'"
+                             class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all">
+                            <span x-show="currentStep > index + 1"><span class="material-symbols-outlined text-lg">check</span></span>
+                            <span x-show="currentStep <= index + 1" x-text="index + 1"></span>
+                        </div>
+                        <span :class="currentStep >= index + 1 ? 'text-soft-black dark:text-dark-on-surface font-bold' : 'text-on-surface-variant dark:text-dark-on-surface-variant'"
+                              class="text-sm hidden md:inline" x-text="step"></span>
+                    </div>
+                    <div x-show="index < 3" :class="currentStep > index + 1 ? 'bg-primary' : 'bg-surface-container-high dark:bg-dark-surface-container-high'"
+                         class="w-12 md:w-24 h-1 mx-2 rounded-full transition-all"></div>
+                </div>
+            </template>
+        </div>
+
+        <div class="bg-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-2xl p-8 md:p-10 ambient-shadow">
+            <!-- Step 1: Contact Info -->
+            <div x-show="currentStep === 1" x-transition>
+                <h2 class="text-2xl font-headline font-bold text-soft-black dark:text-dark-on-surface mb-6">Información de Contacto</h2>
+                
+                <div class="space-y-5 mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Nombre Completo</label>
+                            <input type="text" x-model="contact.name" required
+                                   class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Email</label>
+                            <input type="email" x-model="contact.email" required
+                                   class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Teléfono</label>
+                        <input type="tel" x-model="contact.phone" required
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-3">Dirección de envío</label>
+                    
+                    <div x-show="hasSavedAddress" class="mb-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <template x-for="(addr, index) in savedAddresses" :key="index">
+                                <button @click="selectedAddress = addr.id; useSelectedAddress()"
+                                        :class="selectedAddress === addr.id ? 'sunflower-gradient text-white' : 'bg-surface-container-high dark:bg-dark-surface-container-high text-soft-black dark:text-dark-on-surface'"
+                                        class="px-4 py-2 rounded-xl text-sm font-bold transition-all">
+                                    <span x-text="addr.label"></span>
+                                </button>
+                            </template>
+                            <button @click="selectedAddress = 'new'; contact.address = ''; contact.city = ''; contact.company = ''"
+                                    :class="selectedAddress === 'new' ? 'sunflower-gradient text-white' : 'bg-surface-container-high dark:bg-dark-surface-container-high text-soft-black dark:text-dark-on-surface'"
+                                    class="px-4 py-2 rounded-xl text-sm font-bold transition-all">
+                                + Nueva
+                            </button>
+                        </div>
+                    </div>
+
+                    <div x-show="!hasSavedAddress || selectedAddress === 'new'" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Dirección</label>
+                                <input type="text" x-model="contact.address" required placeholder="Calle, número, depto, etc."
+                                       class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Ciudad/Comuna</label>
+                                <input type="text" x-model="contact.city" required
+                                       class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Región</label>
+                            <select x-model="contact.region" required
+                                    class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                                <option value="">Selecciona una región</option>
+                                <option value="Arica y Parinacota">Arica y Parinacota</option>
+                                <option value="Tarapacá">Tarapacá</option>
+                                <option value="Antofagasta">Antofagasta</option>
+                                <option value="Atacama">Atacama</option>
+                                <option value="Coquimbo">Coquimbo</option>
+                                <option value="Valparaíso">Valparaíso</option>
+                                <option value="Metropolitana de Santiago">Metropolitana de Santiago</option>
+                                <option value="O'Higgins">O'Higgins</option>
+                                <option value="Maule">Maule</option>
+                                <option value="Ñuble">Ñuble</option>
+                                <option value="Biobío">Biobío</option>
+                                <option value="La Araucanía">La Araucanía</option>
+                                <option value="Los Ríos">Los Ríos</option>
+                                <option value="Los Lagos">Los Lagos</option>
+                                <option value="Aysén">Aysén</option>
+                                <option value="Magallanes">Magallanes</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Empresa (opcional)</label>
+                                <input type="text" x-model="contact.company"
+                                       class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">RUT</label>
+                                <input type="text" x-model="contact.rut" placeholder="12.345.678-9"
+                                       @blur="formatRut"
+                                       required
+                                       class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-green-50 dark:bg-green-900/30 rounded-xl border border-green-200 dark:border-green-700">
+                    <h3 class="font-headline font-bold text-green-800 dark:text-green-400 mb-3 flex items-center gap-2">
+                        <span class="material-symbols-outlined">upload_file</span>
+                        Archivos para imprimir o instrucciones especiales
+                    </h3>
+                    <p class="text-sm text-green-700 dark:text-green-300 mb-4">Sube tus archivos de diseño (PDF, PNG, JPG) o describe los detalles de tu pedido</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-green-800 dark:text-green-400 mb-1">Adjuntar archivos (PDF, PNG, JPG, AI)</label>
+                            <input type="file" @change="handleDesignUpload($event)" multiple accept=".pdf,.png,.jpg,.jpeg,.ai,.psd,.svg"
+                                   class="w-full px-4 py-3 rounded-xl bg-white dark:bg-dark-surface-container-high border-2 border-green-300 dark:border-green-700 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-green-500 transition-all">
+                            <p class="text-xs text-green-600 dark:text-green-400 mt-1">Máximo 10MB por archivo</p>
+                        </div>
+
+                        <div x-show="designFiles.length > 0" class="space-y-2">
+                            <template x-for="(file, index) in designFiles" :key="index">
+                                <div class="flex items-center justify-between p-2 bg-white dark:bg-dark-surface-container rounded-lg">
+                                    <span class="text-sm text-green-800 dark:text-green-300" x-text="file.name"></span>
+                                    <button @click="designFiles.splice(index, 1)" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300">
+                                        <span class="material-symbols-outlined text-sm">close</span>
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-green-800 dark:text-green-400 mb-1">Instrucciones o detalles adicionales</label>
+                            <textarea x-model="contact.notes" rows="3" placeholder="Describe colores, tamaños, ubicación del logo, fuente de texto, etc."
+                                      class="w-full px-4 py-3 rounded-xl bg-white dark:bg-dark-surface-container-high border-2 border-green-300 dark:border-green-700 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-green-500 transition-all"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end mt-8">
+                    <button @click="validateStep1() && (currentStep = 2)"
+                            class="px-8 py-3 text-sm font-bold text-white sunflower-gradient rounded-xl ambient-shadow hover:brightness-110 transition-all">
+                        Siguiente
+                        <span class="material-symbols-outlined align-middle ml-1">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Order Summary -->
+            <div x-show="currentStep === 2" x-transition>
+                <h2 class="text-2xl font-headline font-bold text-soft-black dark:text-dark-on-surface mb-6">Resumen del Pedido</h2>
+                <div class="space-y-4 mb-6">
+                    <template x-for="item in cartItems" :key="item.id">
+                        <div class="flex items-center justify-between p-4 bg-surface-container dark:bg-dark-surface-container rounded-xl">
+                            <div class="flex items-center gap-4">
+                                <img :src="item.product?.primary_image || '/static/images/placeholder.png'" class="w-16 h-16 object-cover rounded-lg">
+                                <div>
+                                    <p class="font-headline font-bold text-sm text-soft-black dark:text-dark-on-surface" x-text="item.product?.name"></p>
+                                    <p class="text-xs text-on-surface-variant dark:text-dark-on-surface-variant">Cantidad: <span x-text="item.quantity"></span></p>
+                                </div>
+                            </div>
+                            <p class="font-headline font-bold text-primary dark:text-dark-primary">$<span x-text="item.subtotal"></span></p>
+                        </div>
+                    </template>
+                </div>
+                <div class="p-6 bg-surface-container dark:bg-dark-surface-container rounded-xl space-y-3">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-on-surface-variant dark:text-dark-on-surface-variant">Subtotal</span>
+                        <span class="font-bold text-soft-black dark:text-dark-on-surface">$<span x-text="subtotal.toLocaleString('es-CL')"></span></span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-on-surface-variant dark:text-dark-on-surface-variant">Envío</span>
+                        <span class="font-bold text-soft-black dark:text-dark-on-surface">$<span x-text="shipping.toLocaleString('es-CL')"></span></span>
+                    </div>
+                    <div class="pt-3 border-t border-surface-container-high dark:border-dark-surface-container-high flex justify-between">
+                        <span class="font-headline font-bold text-lg text-soft-black dark:text-dark-on-surface">Total</span>
+                        <span class="font-headline font-extrabold text-2xl text-primary dark:text-dark-primary">$<span x-text="total.toLocaleString('es-CL')"></span></span>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-8">
+                    <button @click="currentStep = 1" class="px-6 py-3 text-sm font-bold text-primary bg-surface-container dark:bg-dark-surface-container rounded-xl hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high transition-all">
+                        <span class="material-symbols-outlined align-middle mr-1">arrow_back</span>
+                        Anterior
+                    </button>
+                    <button @click="currentStep = 3"
+                            class="px-8 py-3 text-sm font-bold text-white sunflower-gradient rounded-xl ambient-shadow hover:brightness-110 transition-all">
+                        Siguiente
+                        <span class="material-symbols-outlined align-middle ml-1">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Payment -->
+            <div x-show="currentStep === 3" x-transition>
+                <h2 class="text-2xl font-headline font-bold text-soft-black dark:text-dark-on-surface mb-6">Método de Pago</h2>
+                <div class="space-y-4 mb-6">
+                    <label class="flex items-start gap-4 p-5 rounded-xl border-2 cursor-pointer transition-all"
+                           :class="paymentMethod === 'transfer' ? 'border-primary bg-primary-container/10 dark:bg-primary/10' : 'border-surface-container-high dark:border-dark-surface-container-high bg-surface-container dark:bg-dark-surface-container'"
+                           @click="paymentMethod = 'transfer'; receiptFile = null">
+                        <input type="radio" name="payment" value="transfer" x-model="paymentMethod" class="mt-1 w-4 h-4 text-primary">
+                        <div>
+                            <p class="font-headline font-bold text-soft-black dark:text-dark-on-surface">Transferencia Bancaria</p>
+                            <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">Transfiere al siguiente banco y sube tu comprobante</p>
+                            <div class="mt-3 p-4 bg-surface-container dark:bg-dark-surface-container rounded-lg text-sm">
+                                <p class="font-bold">Banco: Banco Nacional</p>
+                                <p>Cuenta: 1234-5678-9012</p>
+                                <p>Titular: Tiendita Girasol</p>
+                            </div>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-4 p-5 rounded-xl border-2 cursor-pointer transition-all"
+                           :class="paymentMethod === 'cash' ? 'border-primary bg-primary-container/10 dark:bg-primary/10' : 'border-surface-container-high dark:border-dark-surface-container-high bg-surface-container dark:bg-dark-surface-container'"
+                           @click="paymentMethod = 'cash'; receiptFile = null">
+                        <input type="radio" name="payment" value="cash" x-model="paymentMethod" class="mt-1 w-4 h-4 text-primary">
+                        <div>
+                            <p class="font-headline font-bold text-soft-black dark:text-dark-on-surface">Efectivo</p>
+                            <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">Paga al momento de la entrega</p>
+                        </div>
+                    </label>
+                </div>
+
+                <div x-show="paymentMethod === 'transfer'" class="mb-6">
+                    <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-2">Comprobante de Transferencia</label>
+                    <input type="file" @change="handleReceiptUpload" accept="image/*,.pdf"
+                           class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary file:text-white file:font-bold file:cursor-pointer ghost-border">
+                    <p x-show="receiptFile" class="mt-2 text-sm text-tertiary">
+                        <span class="material-symbols-outlined text-sm align-middle">check_circle</span>
+                        <span x-text="receiptFile?.name"></span>
+                    </p>
+                </div>
+
+                <div class="flex justify-between mt-8">
+                    <button @click="currentStep = 2" class="px-6 py-3 text-sm font-bold text-primary bg-surface-container dark:bg-dark-surface-container rounded-xl hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high transition-all">
+                        <span class="material-symbols-outlined align-middle mr-1">arrow_back</span>
+                        Anterior
+                    </button>
+                    <button @click="submitOrder" :disabled="submitting || (paymentMethod === 'transfer' && !receiptFile)"
+                            :class="(submitting || (paymentMethod === 'transfer' && !receiptFile)) ? 'opacity-50 cursor-not-allowed' : 'hover:brightness-110'"
+                            class="px-8 py-3 text-sm font-bold text-white sunflower-gradient rounded-xl ambient-shadow transition-all">
+                        <span x-show="!submitting">Confirmar Pedido</span>
+                        <span x-show="submitting">Procesando...</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Confirmation -->
+            <div x-show="currentStep === 4" x-transition class="text-center py-12">
+                <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-tertiary-container/60 dark:bg-tertiary/20 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-5xl text-tertiary">check_circle</span>
+                </div>
+                <h2 class="text-3xl font-headline font-black text-soft-black dark:text-dark-on-surface mb-2">¡Pedido Confirmado!</h2>
+                <p class="text-lg text-on-surface-variant dark:text-dark-on-surface-variant mb-6">Tu pedido ha sido recibido exitosamente</p>
+                <div class="inline-block p-6 bg-surface-container dark:bg-dark-surface-container rounded-2xl mb-8">
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">Número de Pedido</p>
+                    <p class="text-3xl font-headline font-extrabold text-primary dark:text-dark-primary" x-text="orderNumber"></p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a :href="'/checkout/mis-pedidos/' + orderNumber + '/'" class="px-8 py-3 text-sm font-bold text-white sunflower-gradient rounded-xl ambient-shadow hover:brightness-110 transition-all">
+                        Ver Pedido
+                    </a>
+                    <a href="{% url 'catalog_list' %}" class="px-8 py-3 text-sm font-bold text-primary bg-surface-container dark:bg-dark-surface-container rounded-xl hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high transition-all ghost-border">
+                        Seguir Comprando
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div x-show="formError" class="mt-6 p-4 bg-error/10 dark:bg-dark-error/20 rounded-xl text-error dark:text-dark-error text-sm text-center" x-text="formError"></div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{# Data island: datos del usuario pre-rellenados en el formulario #}
+<script id="checkout-data" type="application/json">
+{"first_name": "{{ user_first_name|default:''|escapejs }}", "last_name": "{{ user_last_name|default:''|escapejs }}", "email": "{{ user_email|default:''|escapejs }}", "phone": "{{ user_phone|default:''|escapejs }}", "address": "{{ user_address|default:''|escapejs }}", "city": "{{ user_city|default:''|escapejs }}", "company": "{{ user_company|default:''|escapejs }}", "rut": "{{ user_rut|default:''|escapejs }}", "region": "{{ user_region|default:''|escapejs }}"}
+</script>
+<script src="{% static 'js/checkout.js' %}"></script>
+{% endblock %}

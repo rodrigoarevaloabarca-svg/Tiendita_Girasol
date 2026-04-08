@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Clientes | Admin{% endblock %}
+
+{% block content %}
+<section class="py-32 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen" role="main" aria-label="Gestion de clientes">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex items-center gap-4 mb-8">
+            <a href="{% url 'admin_dashboard' %}" class="p-2 rounded-xl bg-surface-container dark:bg-dark-surface-container hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high transition-all" aria-label="Volver al dashboard">
+                <span class="material-symbols-outlined text-soft-black">arrow_back</span>
+            </a>
+            <h1 class="text-4xl font-headline font-black text-soft-black">Clientes</h1>
+        </div>
+
+        <div class="bg-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-2xl overflow-hidden ambient-shadow fade-up">
+            <div class="overflow-x-auto">
+                <table class="w-full" role="table" aria-label="Lista de clientes">
+                    <thead>
+                        <tr class="bg-surface-container dark:bg-dark-surface-container">
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Avatar</th>
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Nombre</th>
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Email</th>
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Teléfono</th>
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Registrado</th>
+                            <th scope="col" class="text-right px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Pedidos</th>
+                            <th scope="col" class="text-center px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Estado</th>
+                            <th scope="col" class="text-center px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-surface-container-high dark:divide-dark-surface-container-high">
+                        {% for customer in customers %}
+                        <tr class="hover:bg-surface-container dark:hover:bg-dark-surface-container transition-colors">
+                            <td class="px-6 py-5">
+                                {% if customer.avatar %}
+                                <img src="{{ customer.avatar.url }}" class="w-10 h-10 rounded-full object-cover">
+                                {% else %}
+                                <div class="w-10 h-10 rounded-full bg-surface-container-high dark:bg-dark-surface-container-high flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-outline-variant dark:text-dark-on-surface-variant">person</span>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="font-headline font-bold text-soft-black">{{ customer.get_full_name|default:customer.email }}</span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">{{ customer.email }}</span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">{{ customer.phone|default:"N/A" }}</span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">{{ customer.date_joined|date:"d M Y" }}</span>
+                            </td>
+                            <td class="px-6 py-5 text-right">
+                                <span class="font-headline font-bold text-primary dark:text-dark-primary">{{ customer.order_count|default:0 }}</span>
+                            </td>
+                            <td class="px-6 py-5 text-center">
+                                <span class="inline-block px-2 py-1 text-xs font-bold rounded-full
+                                    {% if customer.is_active %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
+                                    {% else %}bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400{% endif %}">
+                                    {% if customer.is_active %}Activo{% else %}Inactivo{% endif %}
+                                </span>
+                            </td>
+                            <td class="px-6 py-5 text-center">
+                                <div class="flex items-center justify-center gap-1">
+                                    <button onclick="editCustomer({{ customer.id }})" class="p-2 rounded-lg hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high" aria-label="Editar cliente {{ customer.email }}">
+                                        <span class="material-symbols-outlined text-on-surface-variant dark:text-dark-on-surface-variant">edit</span>
+                                    </button>
+                                    <button onclick="deleteCustomer({{ customer.id }}, '{{ customer.get_full_name|escapejs }}')" class="p-2 rounded-lg hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high" aria-label="Eliminar cliente {{ customer.email }}">
+                                        <span class="material-symbols-outlined text-red-500">delete</span>
+                                    </button>
+                                    <button onclick="toggleCustomer({{ customer.id }})" class="p-2 rounded-lg hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high" aria-label="{% if customer.is_active %}Desactivar{% else %}Activar{% endif %} cliente {{ customer.email }}">
+                                        <span class="material-symbols-outlined {% if customer.is_active %}text-orange-500{% else %}text-green-500{% endif %}">
+                                            {% if customer.is_active %}pause_circle{% else %}play_circle{% endif %}
+                                        </span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="px-6 py-12 text-center text-on-surface-variant dark:text-dark-on-surface-variant">No hay clientes registrados</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if is_paginated %}
+        <div class="mt-8 flex justify-center gap-2">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-surface-container dark:bg-dark-surface-container rounded-xl text-on-surface dark:text-dark-on-surface font-bold hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high">Anterior</a>
+            {% endif %}
+            <span class="px-4 py-2 sunflower-gradient text-white rounded-xl font-bold">Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-surface-container dark:bg-dark-surface-container rounded-xl text-on-surface dark:text-dark-on-surface font-bold hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high">Siguiente</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="bg-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto" role="document">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="editModalTitle" class="text-xl font-headline font-bold text-soft-black">Editar Cliente</h3>
+                <button onclick="closeEditModal()" class="p-2 rounded-lg hover:bg-surface-container dark:hover:bg-dark-surface-container-high" aria-label="Cerrar modal">
+                    <span class="material-symbols-outlined text-soft-black">close</span>
+                </button>
+            </div>
+            <form id="editForm" onsubmit="submitEdit(event)" aria-label="Formulario de edicion de cliente">
+                <input type="hidden" id="editId">
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-soft-black mb-1">Nombre *</label>
+                            <input type="text" id="editFirstName" required class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-soft-black mb-1">Apellido *</label>
+                            <input type="text" id="editLastName" required class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soft-black mb-1">Email *</label>
+                        <input type="email" id="editEmail" required class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soft-black mb-1">Teléfono</label>
+                        <input type="text" id="editPhone" class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background">
+                    </div>
+                    <hr class="border-surface-container dark:border-dark-surface-container-high">
+                    <fieldset class="space-y-4">
+                        <legend class="text-sm font-bold text-soft-black">Datos Adicionales</legend>
+                        <div>
+                            <label class="block text-sm font-bold text-soft-black mb-1">Tipo de Cliente</label>
+                            <select id="editTipoCliente" class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background">
+                                <option value="PARTICULAR">Particular</option>
+                                <option value="EMPRESA">Empresa</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-soft-black mb-1">Empresa</label>
+                            <input type="text" id="editEmpresa" class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-soft-black mb-1">RUT</label>
+                            <input type="text" id="editRut" placeholder="12345678-9" class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-soft-black mb-1">Dirección</label>
+                            <textarea id="editDireccion" rows="2" class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-bold text-soft-black mb-1">Ciudad</label>
+                                <input type="text" id="editCiudad" class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-soft-black mb-1">Región</label>
+                                <select id="editRegion" class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background">
+                                    <option value="">Seleccionar...</option>
+                                    <option value="Arica y Parinacota">Arica y Parinacota</option>
+                                    <option value="Tarapacá">Tarapacá</option>
+                                    <option value="Antofagasta">Antofagasta</option>
+                                    <option value="Atacama">Atacama</option>
+                                    <option value="Coquimbo">Coquimbo</option>
+                                    <option value="Valparaíso">Valparaíso</option>
+                                    <option value="Metropolitana de Santiago">Metropolitana de Santiago</option>
+                                    <option value="O'Higgins">O'Higgins</option>
+                                    <option value="Maule">Maule</option>
+                                    <option value="Ñuble">Ñuble</option>
+                                    <option value="Biobío">Biobío</option>
+                                    <option value="La Araucanía">La Araucanía</option>
+                                    <option value="Los Ríos">Los Ríos</option>
+                                    <option value="Los Lagos">Los Lagos</option>
+                                    <option value="Aysén">Aysén</option>
+                                    <option value="Magallanes">Magallanes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="flex items-center gap-2">
+                                <input type="checkbox" id="editActive" class="w-4 h-4">
+                                <span class="text-sm font-bold text-soft-black">Cliente activo</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <div id="editMessage" class="p-3 rounded-xl text-sm" style="display: none;"></div>
+                    <div class="flex gap-3">
+                        <button type="submit" id="editBtn" class="flex-1 px-6 py-3 text-sm font-bold text-white sunflower-gradient rounded-xl">Guardar</button>
+                        <button type="button" onclick="closeEditModal()" class="px-6 py-3 text-sm font-bold text-primary dark:text-dark-primary bg-surface-container dark:bg-dark-surface-container rounded-xl">Cancelar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+function getCookie(name) {
+    var value = "; " + document.cookie;
+    var parts = value.split("; " + name + "=");
+    if (parts.length === 2) return parts.pop().split(";").shift();
+    return "";
+}
+
+function editCustomer(id) {
+    var btn = document.querySelector('button[onclick="editCustomer(' + id + ')"]');
+    if (btn) btn.disabled = true;
+    fetch('/api/users/' + id + '/', { credentials: 'include' })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editFirstName').value = data.first_name || '';
+        document.getElementById('editLastName').value = data.last_name || '';
+        document.getElementById('editEmail').value = data.email || '';
+        document.getElementById('editPhone').value = data.phone || '';
+        document.getElementById('editActive').checked = data.is_active !== false;
+        if (data.profile) {
+            document.getElementById('editTipoCliente').value = data.profile.tipo_cliente || 'PARTICULAR';
+            document.getElementById('editEmpresa').value = data.profile.empresa || '';
+            document.getElementById('editRut').value = data.profile.rut || '';
+            document.getElementById('editDireccion').value = data.profile.direccion || '';
+            document.getElementById('editCiudad').value = data.profile.ciudad || '';
+            document.getElementById('editRegion').value = data.profile.region || '';
+        }
+        document.getElementById('editModal').style.display = 'flex';
+        document.getElementById('editMessage').style.display = 'none';
+    })
+    .catch(function() { alert('Error al cargar cliente'); })
+    .finally(function() { if (btn) btn.disabled = false; });
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+
+function submitEdit(e) {
+    e.preventDefault();
+    var id = document.getElementById('editId').value;
+    var formData = new FormData();
+    formData.append('first_name', document.getElementById('editFirstName').value);
+    formData.append('last_name', document.getElementById('editLastName').value);
+    formData.append('email', document.getElementById('editEmail').value);
+    formData.append('phone', document.getElementById('editPhone').value);
+    formData.append('is_active', document.getElementById('editActive').checked ? 'on' : 'off');
+    formData.append('tipo_cliente', document.getElementById('editTipoCliente').value);
+    formData.append('empresa', document.getElementById('editEmpresa').value);
+    formData.append('direccion', document.getElementById('editDireccion').value);
+    formData.append('ciudad', document.getElementById('editCiudad').value);
+    formData.append('region', document.getElementById('editRegion').value);
+    var btn = document.getElementById('editBtn');
+    var msg = document.getElementById('editMessage');
+    btn.disabled = true;
+    btn.textContent = 'Guardando...';
+    fetch('/admin-panel/customers/' + id + '/edit/', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') },
+        body: formData
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        if (data.success) {
+            msg.className = 'p-3 rounded-xl text-sm bg-green-50 text-green-700';
+            msg.textContent = 'Cliente actualizado';
+            msg.style.display = 'block';
+            setTimeout(function() { window.location.reload(); }, 1500);
+        } else {
+            msg.className = 'p-3 rounded-xl text-sm bg-red-50 text-red-700';
+            msg.textContent = data.error || 'Error al actualizar';
+            msg.style.display = 'block';
+        }
+    })
+    .catch(function() {
+        msg.className = 'p-3 rounded-xl text-sm bg-red-50 text-red-700';
+        msg.textContent = 'Error de conexión';
+        msg.style.display = 'block';
+    })
+    .finally(function() {
+        btn.disabled = false;
+        btn.textContent = 'Guardar';
+    });
+}
+
+function deleteCustomer(id, name) {
+    if (!confirm('¿Eliminar cliente "' + name + '"? Esta acción no se puede deshacer.')) return;
+    fetch('/admin-panel/customers/' + id + '/delete/', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') }
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        if (data.success) { window.location.reload(); }
+        else { alert(data.error || 'Error al eliminar'); }
+    })
+    .catch(function() { alert('Error de conexión'); });
+}
+
+function toggleCustomer(id) {
+    if (!confirm('¿Cambiar estado del cliente?')) return;
+    fetch('/admin-panel/customers/' + id + '/toggle/', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') }
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        if (data.success) { window.location.reload(); }
+        else { alert(data.error || 'Error al cambiar estado'); }
+    })
+    .catch(function() { alert('Error de conexión'); });
+}
+</script>
+{% endblock %}

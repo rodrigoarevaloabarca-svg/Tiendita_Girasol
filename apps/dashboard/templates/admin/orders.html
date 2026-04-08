@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion de Pedidos | Tiendita Girasol{% endblock %}
+
+{% block content %}
+<section class="py-32 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen" x-data="adminOrders()" role="main" aria-label="Gestion de pedidos">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8 fade-up">
+            <h1 class="text-4xl font-headline font-black text-on-surface dark:text-dark-on-surface">Gestion de Pedidos</h1>
+        </div>
+
+        <div class="glass-card clay-shadow rounded-2xl p-6 mb-8 fade-up" role="search" aria-label="Filtros de busqueda">
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <label class="block text-sm font-bold text-on-surface dark:text-dark-on-surface mb-1">Estado</label>
+                    <select x-model="filterStatus" @change="applyFilters"
+                            class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all">
+                        <option value="">Todos</option>
+                        <option value="PENDING">Pendiente</option>
+                        <option value="CONFIRMED">Confirmado</option>
+                        <option value="PROCESSING">En Proceso</option>
+                        <option value="SHIPPED">Enviado</option>
+                        <option value="DELIVERED">Entregado</option>
+                        <option value="CANCELLED">Cancelado</option>
+                    </select>
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm font-bold text-on-surface dark:text-dark-on-surface mb-1">Desde</label>
+                    <input type="date" x-model="dateFrom" @change="applyFilters"
+                           class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm font-bold text-on-surface dark:text-dark-on-surface mb-1">Hasta</label>
+                    <input type="date" x-model="dateTo" @change="applyFilters"
+                           class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all">
+                </div>
+                <div class="flex items-end">
+                    <button @click="clearFilters" class="px-6 py-3 text-sm font-bold text-primary bg-surface-container dark:bg-dark-surface-container rounded-xl hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high transition-all">
+                        Limpiar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card clay-shadow rounded-2xl overflow-hidden fade-up">
+            <div class="overflow-x-auto">
+                <table class="w-full" role="table" aria-label="Lista de pedidos">
+                    <thead>
+                        <tr class="bg-surface-container dark:bg-dark-surface-container">
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Numero</th>
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Cliente</th>
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Fecha</th>
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Estado</th>
+                            <th scope="col" class="text-right px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Total</th>
+                            <th scope="col" class="text-right px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-surface-container-high dark:divide-dark-surface-container-high">
+                        {% for order in orders %}
+                        <tr class="hover:bg-surface-container/50 dark:hover:bg-dark-surface-container/50 transition-colors">
+                            <td class="px-6 py-5">
+                                <span class="font-headline font-bold text-on-surface dark:text-dark-on-surface">{{ order.order_number }}</span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="text-sm text-on-surface dark:text-dark-on-surface">{{ order.user.get_full_name|default:order.shipping_name }}</span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">{{ order.created_at|date:"d M Y" }}</span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="inline-block px-3 py-1 text-xs font-bold rounded-full
+                                    {% if order.status == 'PENDING' %}bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400
+                                    {% elif order.status == 'CONFIRMED' %}bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400
+                                    {% elif order.status == 'PROCESSING' %}bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400
+                                    {% elif order.status == 'SHIPPED' %}bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400
+                                    {% elif order.status == 'DELIVERED' %}bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400
+                                    {% elif order.status == 'CANCELLED' %}bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400
+                                    {% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-5 text-right">
+                                <span class="font-headline font-bold text-primary">${{ order.total_amount|floatformat:0 }}</span>
+                            </td>
+                            <td class="px-6 py-5 text-right">
+                                <a href="{% url 'admin_order_detail' order.order_number %}" class="text-sm font-bold text-primary hover:underline mr-3">
+                                    Ver
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-on-surface-variant dark:text-dark-on-surface-variant">No se encontraron pedidos</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/admin-orders.js' %}"></script>
+{% endblock %}

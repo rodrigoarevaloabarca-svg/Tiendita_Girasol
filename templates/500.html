@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}500 - Error del servidor | Tiendita Girasol{% endblock %}
+
+{% block og_title %}Error del servidor - Tiendita Girasol{% endblock %}
+{% block twitter_title %}500 Error | Tiendita Girasol{% endblock %}
+
+{% block content %}
+<main class="min-h-screen flex items-center justify-center px-4 bg-surface" role="main" aria-label="Error del servidor">
+    <div class="text-center">
+        <div class="w-40 h-40 mx-auto mb-8 rounded-full bg-surface-container flex items-center justify-center ambient-shadow" aria-hidden="true">
+            <span class="material-symbols-outlined text-8xl text-error">error</span>
+        </div>
+        <h1 class="text-8xl font-headline font-black text-soft-black mb-4" aria-labelledby="error-title">500</h1>
+        <p id="error-title" class="text-2xl font-headline font-bold text-on-surface-variant mb-2">Error del servidor</p>
+        <p class="text-on-surface-variant font-body mb-8 max-w-md mx-auto">
+            Algo salió mal en nuestro servidor. Estamos trabajando para solucionarlo.
+        </p>
+        <a href="{% url 'landing' %}" class="inline-block px-8 py-4 text-base font-bold text-white sunflower-gradient rounded-xl ambient-shadow hover:brightness-110 transition-all" aria-label="Volver al inicio">
+            Volver al Inicio
+        </a>
+    </div>
+</main>
+{% endblock %}

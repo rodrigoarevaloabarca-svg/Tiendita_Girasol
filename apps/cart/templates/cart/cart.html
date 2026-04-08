@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Carrito - Tiendita Girasol{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/cart.css' %}"/>
+{% endblock %}
+
+{% block content %}
+<section class="py-32 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen"
+         x-data="cartPage()">
+    <div class="cart-container">
+
+        <h1 class="text-4xl font-headline font-black text-soft-black mb-2 fade-up">Mi Carrito</h1>
+        <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant mb-8 fade-up">
+            {{ cart.item_count }} producto{{ cart.item_count|pluralize }} en tu carrito
+        </p>
+
+        {% if cart.is_empty %}
+        <!-- Empty state -->
+        <div class="empty-cart fade-up">
+            <span class="material-symbols-outlined empty-cart-icon">shopping_cart</span>
+            <h2 class="empty-cart-title mb-2">Tu carrito está vacío</h2>
+            <p class="empty-cart-subtitle mb-8">Agrega productos desde el catálogo para comenzar</p>
+            <a href="{% url 'catalog_list' %}" class="inline-block px-8 py-4 text-base font-bold text-white sunflower-gradient rounded-xl ambient-shadow hover:brightness-110 transition-all">
+                <span class="material-symbols-outlined align-middle mr-2 text-sm">storefront</span>
+                Ver Catálogo
+            </a>
+        </div>
+
+        {% else %}
+        <!-- Cart with items -->
+        <div class="grid lg:grid-cols-3 gap-8 fade-up">
+
+            <!-- Items list -->
+            <div class="lg:col-span-2 space-y-4">
+                {% for item in cart.items %}
+                <div class="cart-item bg-surface-container-lowest dark:bg-dark-surface-container border border-surface-container-high dark:border-dark-surface-container" x-data="{ qty: {{ item.quantity }} }">
+                    <div class="flex gap-4">
+
+                        <!-- Image -->
+                        <a href="{% url 'catalog_detail' item.product.slug %}" class="flex-shrink-0">
+                            {% if item.product.primary_image and item.product.primary_image.image %}
+                                <img src="{{ item.product.primary_image.image }}"
+                                     alt="{{ item.product.name }}"
+                                     class="cart-item-image">
+                            {% else %}
+                                <div class="cart-item-image bg-surface-container dark:bg-dark-surface-container flex items-center justify-center rounded-lg">
+                                    <span class="material-symbols-outlined text-3xl text-outline-variant dark:text-dark-on-surface-variant">image</span>
+                                </div>
+                            {% endif %}
+                        </a>
+
+                        <!-- Info -->
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'catalog_detail' item.product.slug %}">
+                                <h3 class="cart-item-title hover:opacity-80 transition-opacity">{{ item.product.name }}</h3>
+                            </a>
+
+                            {% if item.variant %}
+                                <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">
+                                    {{ item.variant.name }}
+                                    {% if item.variant.price_extra > 0 %}
+                                        <span class="text-xs">(+${{ item.variant.price_extra|floatformat:0 }})</span>
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+
+                            <p class="text-primary dark:text-dark-primary font-semibold mt-1">
+                                ${{ item.product.base_price|floatformat:0 }} / unidad
+                            </p>
+
+                            <!-- Quantity controls + remove -->
+                            <div class="flex items-center justify-between mt-3 flex-wrap gap-3">
+                                <div class="quantity-control flex items-center bg-surface-container-low dark:bg-dark-surface-container-high border border-surface-container-high dark:border-dark-surface-container rounded-lg">
+                                    <button @click="qty = Math.max(1, qty - 1); $nextTick(() => updateItem({{ item.id }}, qty))"
+                                            class="px-3 py-2 text-on-background dark:text-dark-on-background hover:bg-surface-container dark:hover:bg-dark-surface-container rounded-l-lg transition-colors font-bold">−</button>
+                                    <input type="number"
+                                           x-model.number="qty"
+                                           @change="updateItem({{ item.id }}, qty)"
+                                           min="1"
+                                           class="w-10 text-center text-sm font-bold border-0 outline-none ring-0 bg-surface-container-low dark:bg-dark-surface-container-high text-on-background dark:text-dark-on-background [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                    <button @click="qty += 1; $nextTick(() => updateItem({{ item.id }}, qty))"
+                                            class="px-3 py-2 text-on-background dark:text-dark-on-background hover:bg-surface-container dark:hover:bg-dark-surface-container rounded-r-lg transition-colors font-bold">+</button>
+                                </div>
+                                <button @click="removeItem({{ item.id }})"
+                                        class="remove-item-btn flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-base">delete</span>
+                                    Eliminar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Subtotal -->
+                        <div class="flex-shrink-0 text-right pl-2">
+                            <p class="text-xs text-on-surface-variant dark:text-dark-on-surface-variant mb-1">Subtotal</p>
+                            <p class="text-xl font-bold text-primary dark:text-dark-primary">
+                                $<span x-text="({{ item.product.base_price }} * qty).toLocaleString('es-CL')">{{ item.subtotal|floatformat:0 }}</span>
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="cart-summary bg-surface-container-lowest dark:bg-dark-surface-container border border-surface-container-high dark:border-dark-surface-container sticky top-28">
+                    <h2 class="text-xl font-headline font-bold text-soft-black mb-5">Resumen del pedido</h2>
+
+                    <div class="summary-row border-b border-surface-container-high dark:border-dark-surface-container-high pb-3 mb-3">
+                        {% for item in cart.items %}
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-on-surface-variant dark:text-dark-on-surface-variant truncate max-w-[60%]">{{ item.product.name }}{% if item.variant %} ({{ item.variant.name }}){% endif %}</span>
+                            <span class="font-bold text-soft-black">x{{ item.quantity }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="flex justify-between py-2 text-sm">
+                        <span class="text-on-surface-variant dark:text-dark-on-surface-variant">Subtotal</span>
+                        <span class="font-bold text-soft-black">${{ cart.total|floatformat:0 }}</span>
+                    </div>
+                    <div class="flex justify-between py-2 text-sm">
+                        <span class="text-on-surface-variant dark:text-dark-on-surface-variant">Envío</span>
+                        <span class="text-on-surface-variant dark:text-dark-on-surface-variant">A cotizar</span>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-4 mt-2 border-t border-surface-container-high dark:border-dark-surface-container-high text-xl font-headline font-black text-primary dark:text-dark-primary">
+                        <span class="font-headline font-black">Total</span>
+                        <span class="font-headline font-black">${{ cart.total|floatformat:0 }}</span>
+                    </div>
+
+                    <div class="mt-6 space-y-3">
+                        <a href="{% url 'checkout' %}"
+                           class="cta-button checkout-btn flex items-center justify-center gap-2 rounded-xl">
+                            <span class="material-symbols-outlined text-sm">lock</span>
+                            Ir al Checkout
+                        </a>
+                        <a href="{% url 'catalog_list' %}"
+                           class="cta-button continue-shopping-btn flex items-center justify-center gap-2 rounded-xl">
+                            <span class="material-symbols-outlined text-sm">arrow_back</span>
+                            Seguir comprando
+                        </a>
+                    </div>
+
+                    <p class="mt-4 text-xs text-center text-on-surface-variant dark:text-dark-on-surface-variant">
+                        <span class="material-symbols-outlined text-xs align-middle">security</span>
+                        Pago 100% seguro · Transferencia o efectivo
+                    </p>
+                </div>
+            </div>
+
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script id="cart-data" type="application/json">{{ cart_json }}</script>
+<script src="{% static 'js/cart-page.js' %}"></script>
+{% endblock %}

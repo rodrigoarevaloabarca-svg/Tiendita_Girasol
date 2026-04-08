@@ -1,0 +1,299 @@
+/* ============================================================
+   Catalog — componentes de lista y detalle de producto
+   Conversión de @apply a CSS real (Tailwind CDN no procesa
+   @apply en archivos externos).
+
+   Valores de color del design system Girasol:
+     surface-container-lowest: #ffffff
+     surface-container-low:    #f0f0f3
+     surface-container:        #e7e8eb
+     surface-container-high:   #e1e2e6
+     on-surface:               #2d2f31
+     on-surface-variant:       #5a5c5e
+     primary:                  #6b5b00
+     primary-dim:              #5d4f00
+     error:                    #b02500
+     success:                  #1a6b3c
+     warning:                  #7a4f00
+     dark-surface-container:         #1e1e1e
+     dark-surface-container-high:    #2a2a2a
+     dark-surface-container-lowest:  #0a0a0a
+     dark-on-surface:                #e3e3e5
+     dark-on-surface-variant:        #a0a0a2
+     dark-primary:                   #fdd800
+   ============================================================ */
+
+/* ---- Catalog list ---- */
+
+.filter-section {
+    background-color: #ffffff;
+}
+.dark .filter-section {
+    background-color: #1e1e1e;
+}
+
+/* Filter section text elements */
+.filter-section h2,
+.filter-section h3 {
+    color: #2d2f31;
+}
+.dark .filter-section h2,
+.dark .filter-section h3 {
+    color: #e3e3e5;
+}
+
+.filter-section button,
+.filter-section label {
+    color: #5a5c5e;
+}
+.dark .filter-section button,
+.dark .filter-section label {
+    color: #c5c5c7;
+}
+
+.product-card {
+    background-color: #ffffff;
+    border: 1px solid #e1e2e6;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    transition: all 0.15s ease;
+}
+.dark .product-card {
+    background-color: #1e1e1e;
+    border-color: #1e1e1e;
+}
+.product-card:hover {
+    background-color: #f0f0f3;
+    transform: translateY(-4px);
+}
+.dark .product-card:hover {
+    background-color: #2a2a2a;
+}
+
+.product-image-container {
+    background-color: #f0f0f3;
+}
+.dark .product-image-container {
+    background-color: #2a2a2a;
+}
+
+.product-info {
+    background-color: #ffffff;
+}
+.dark .product-info {
+    background-color: #1e1e1e;
+}
+
+.product-title {
+    color: #2d2f31;
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+.dark .product-title {
+    color: #e3e3e5;
+}
+
+.product-price {
+    color: #6b5b00;
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+.dark .product-price {
+    color: #fdd800;
+}
+
+.product-variant {
+    color: #5a5c5e;
+}
+.dark .product-variant {
+    color: #c5c5c7;
+}
+
+.add-to-cart-btn {
+    background-color: #6b5b00;
+    color: #ffffff;
+    transition: all 0.15s ease;
+}
+.add-to-cart-btn:hover {
+    background-color: #5d4f00;
+}
+.dark .add-to-cart-btn {
+    background-color: #fdd800;
+    color: #0a0a0a;
+}
+
+.out-of-stock {
+    color: #b02500;
+    font-weight: 600;
+}
+.dark .out-of-stock {
+    color: #ff6b4a;
+}
+
+.in-stock {
+    color: #1a6b3c;
+    font-weight: 600;
+}
+.dark .in-stock {
+    color: #4caf82;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 0;
+}
+.empty-state-icon {
+    font-size: 3.75rem;
+    color: #acadaf;
+    margin-bottom: 1rem;
+}
+.dark .empty-state-icon {
+    color: #5a5c5e;
+}
+.empty-state-title {
+    font-size: 1.5rem;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-weight: 700;
+    color: #2d2f31;
+}
+.dark .empty-state-title {
+    color: #e3e3e5;
+}
+.empty-state-subtitle {
+    font-size: 1.125rem;
+    color: #5a5c5e;
+}
+.dark .empty-state-subtitle {
+    color: #b3b3b5;
+}
+
+/* ---- Catalog detail ---- */
+
+.product-detail-image {
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+.dark .product-detail-image {
+    background-color: #1e1e1e;
+}
+
+.product-info-section {
+    background-color: #ffffff;
+}
+.dark .product-info-section {
+    background-color: #1e1e1e;
+}
+
+/* product-title and product-price reutilizados de arriba */
+
+.product-description {
+    color: #5a5c5e;
+    line-height: 1.625;
+}
+.dark .product-description {
+    color: #b3b3b5;
+}
+
+.product-variant-detail {
+    background-color: #f0f0f3;
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    color: #2d2f31;
+    font-weight: 600;
+}
+.dark .product-variant-detail {
+    background-color: #2a2a2a;
+    color: #e3e3e5;
+}
+
+.variant-label {
+    color: #5a5c5e;
+    font-weight: 700;
+}
+.dark .variant-label {
+    color: #c5c5c7;
+}
+
+.stock-status {
+    font-weight: 700;
+    font-size: 0.875rem;
+}
+
+.low-stock {
+    color: #7a4f00;
+    font-weight: 700;
+}
+.dark .low-stock {
+    color: #f5b940;
+}
+
+.buy-now-btn {
+    background-color: #e1e2e6;
+    border: 1px solid #e1e2e6;
+    color: #2d2f31;
+    width: 100%;
+    padding: 1rem 0;
+    font-weight: 700;
+    transition: all 0.15s ease;
+}
+.buy-now-btn:hover {
+    background-color: #ffffff;
+}
+.dark .buy-now-btn {
+    background-color: #1e1e1e;
+    border-color: #1e1e1e;
+    color: #e3e3e5;
+}
+.dark .buy-now-btn:hover {
+    background-color: #2a2a2a;
+}
+
+.quantity-selector {
+    background-color: #f0f0f3;
+    border: 1px solid #e1e2e6;
+    border-radius: 0.75rem;
+}
+.dark .quantity-selector {
+    background-color: #2a2a2a;
+    border-color: #1e1e1e;
+}
+
+.quantity-input {
+    background-color: transparent;
+    color: #2d2f31;
+    width: 4rem;
+    text-align: center;
+}
+.dark .quantity-input {
+    color: #e3e3e5;
+}
+
+.share-section {
+    background-color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 1rem;
+}
+.dark .share-section {
+    background-color: #1e1e1e;
+}
+
+.share-btn {
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    transition: all 0.15s ease;
+}
+.share-btn:hover {
+    background-color: #f0f0f3;
+}
+.dark .share-btn:hover {
+    background-color: #2a2a2a;
+}
+
+.product-schema {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: #5a5c5e;
+}
+.dark .product-schema {
+    color: #a0a0a2;
+}

@@ -1,0 +1,194 @@
+{% load static %}
+<!-- Glassmorphism Navbar - 60% opacity + 20px blur, sticky on scroll -->
+<nav class="fixed top-0 w-full z-50 bg-white/60 dark:bg-black/60 backdrop-blur-xl shadow-[0_20px_40px_rgba(45,47,49,0.06)] transition-all duration-300"
+     x-data="{ scrolled: false, mobileOpen: false, searchOpen: false, searchQuery: '' }"
+     @scroll.window="scrolled = (window.scrollY > 20)"
+     role="navigation"
+     aria-label="Navegación principal">
+    <div class="flex justify-between items-center px-4 md:px-8 h-20 max-w-7xl mx-auto">
+        <a href="{% url 'landing' %}" class="flex items-center gap-2 text-2xl font-black text-soft-black dark:text-gray-100 font-headline tracking-tight" aria-label="Tiendita Girasol - Inicio">
+            <!-- Animated Sunflower SVG -->
+            <svg class="w-8 h-8 sunflower-animated" viewBox="0 0 64 64" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="8" fill="#6b5b00"/>
+                <ellipse cx="32" cy="14" rx="6" ry="10" fill="#fdd800" class="petal"/>
+                <ellipse cx="32" cy="50" rx="6" ry="10" fill="#fdd800" class="petal"/>
+                <ellipse cx="14" cy="32" rx="10" ry="6" fill="#fdd800" class="petal"/>
+                <ellipse cx="50" cy="32" rx="10" ry="6" fill="#fdd800" class="petal"/>
+                <ellipse cx="20" cy="20" rx="6" ry="10" fill="#fdd800" class="petal" transform="rotate(-45 20 20)"/>
+                <ellipse cx="44" cy="20" rx="6" ry="10" fill="#fdd800" class="petal" transform="rotate(45 44 20)"/>
+                <ellipse cx="20" cy="44" rx="6" ry="10" fill="#fdd800" class="petal" transform="rotate(45 20 44)"/>
+                <ellipse cx="44" cy="44" rx="6" ry="10" fill="#fdd800" class="petal" transform="rotate(-45 44 44)"/>
+                <circle cx="32" cy="32" r="6" fill="#5d4f00"/>
+                <circle cx="30" cy="30" r="1" fill="#8a7500"/>
+                <circle cx="34" cy="30" r="1" fill="#8a7500"/>
+                <circle cx="32" cy="34" r="1" fill="#8a7500"/>
+            </svg>
+            <span class="hidden sm:inline">Tiendita Girasol</span>
+            <span class="sm:hidden">Girasol</span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8 font-headline font-bold tracking-tight">
+            <a href="{% url 'landing' %}" :class="window.location.pathname === '/' ? 'text-primary border-b-2 border-primary' : 'text-soft-black dark:text-gray-100 hover:text-primary'" class="pb-1 transition-all">Inicio</a>
+            <a href="{% url 'catalog_list' %}" :class="window.location.pathname.includes('/catalog') ? 'text-primary border-b-2 border-primary' : 'text-soft-black dark:text-gray-100 hover:text-primary'" class="pb-1 transition-all">Catalogo</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_orders' %}" :class="window.location.pathname.includes('/orders') ? 'text-primary border-b-2 border-primary' : 'text-soft-black dark:text-gray-100 hover:text-primary'" class="pb-1 transition-all">Mis Pedidos</a>
+            {% endif %}
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button @click="global.toggleTheme()" class="p-2 hover:bg-surface-container dark:hover:bg-dark-surface-container rounded-lg transition-all" aria-label="Cambiar modo oscuro">
+                <span x-show="!global.isDark" class="material-symbols-outlined text-soft-black dark:text-gray-100">dark_mode</span>
+                <span x-show="global.isDark" class="material-symbols-outlined text-soft-black dark:text-gray-100">light_mode</span>
+            </button>
+            <button @click="searchOpen = !searchOpen" class="p-2 hover:bg-surface-container dark:hover:bg-dark-surface-container rounded-lg transition-all">
+                <span class="material-symbols-outlined text-soft-black dark:text-gray-100">search</span>
+            </button>
+
+            {% if user.is_authenticated %}
+                {% if user.role == 'ADMIN' %}
+                    <a href="{% url 'admin_dashboard' %}" class="p-2 hover:bg-surface-container dark:hover:bg-dark-surface-container rounded-lg transition-all" title="Dashboard Admin">
+                        <span class="material-symbols-outlined text-soft-black dark:text-gray-100">dashboard</span>
+                    </a>
+                {% endif %}
+                <a href="{% url 'user_profile' %}" class="p-2 hover:bg-surface-container dark:hover:bg-dark-surface-container rounded-lg transition-all" title="Mi Perfil">
+                    <span class="material-symbols-outlined text-soft-black dark:text-gray-100">account_circle</span>
+                </a>
+                <a href="{% url 'user_logout' %}" class="p-2 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-all" title="Cerrar Sesión">
+                    <span class="material-symbols-outlined text-error dark:text-red-400">logout</span>
+                </a>
+            {% else %}
+                <a href="{% url 'user_login' %}" class="hidden md:inline-block px-4 py-2 text-sm font-bold text-primary hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high rounded-lg transition-all ghost-border">
+                    Ingresar
+                </a>
+                <a href="{% url 'user_register' %}" class="hidden md:inline-block px-4 py-2 text-sm font-bold text-white sunflower-gradient rounded-lg transition-all hover:brightness-110">
+                    Registrarse
+                </a>
+            {% endif %}
+
+            <button @click="cart.open()" class="relative p-2 hover:bg-surface-container dark:hover:bg-dark-surface-container rounded-lg transition-all">
+                <span class="material-symbols-outlined text-soft-black dark:text-gray-100">shopping_cart</span>
+                <span x-show="cart.item_count > 0" x-text="cart.item_count"
+                      class="absolute -top-1 -right-1 w-5 h-5 bg-primary text-white text-xs font-bold rounded-full flex items-center justify-center"
+                      x-transition:enter="transition ease-out duration-200"
+                      x-transition:enter-start="scale-0"
+                      x-transition:enter-end="scale-100"></span>
+            </button>
+
+            <button @click="mobileOpen = !mobileOpen" class="md:hidden p-2 hover:bg-surface-container dark:hover:bg-dark-surface-container rounded-lg transition-all">
+                <span class="material-symbols-outlined text-soft-black dark:text-gray-100">menu</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div x-show="searchOpen" x-transition class="px-4 md:px-8 pb-4 max-w-7xl mx-auto">
+        <div class="relative">
+            <input type="text" x-model.debounce.300ms="searchQuery"
+                   @keydown.enter="window.location.href = '{% url 'catalog_list' %}?q=' + searchQuery"
+                   placeholder="Buscar productos..."
+                   class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container border-0 focus:ring-2 focus:ring-primary-container text-on-background dark:text-dark-on-background placeholder:text-on-surface-variant ghost-border"/>
+            <span class="material-symbols-outlined absolute right-3 top-3 text-on-surface-variant">search</span>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div x-show="mobileOpen" x-transition class="md:hidden px-4 pb-4 border-t border-surface-container-high dark:border-dark-surface-container-high dark:bg-dark-surface-container-lowest">
+        <div class="flex flex-col gap-2 pt-4 font-headline font-bold">
+            <a href="{% url 'landing' %}" class="py-2 text-soft-black dark:text-gray-100 hover:text-primary">Inicio</a>
+            <a href="{% url 'catalog_list' %}" class="py-2 text-soft-black dark:text-gray-100 hover:text-primary">Catalogo</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_orders' %}" class="py-2 text-soft-black dark:text-gray-100 hover:text-primary">Mis Pedidos</a>
+                <a href="{% url 'user_profile' %}" class="py-2 text-soft-black dark:text-gray-100 hover:text-primary">Mi Cuenta</a>
+                {% if user.role == 'ADMIN' %}
+                    <a href="{% url 'admin_dashboard' %}" class="py-2 text-primary">Dashboard Admin</a>
+                {% endif %}
+                <button @click="logout()" class="text-left py-2 text-error dark:text-red-400 font-bold hover:text-red-700 dark:hover:text-red-300">Cerrar Sesión</button>
+            {% else %}
+                <a href="{% url 'user_login' %}" class="py-2 text-soft-black dark:text-gray-100 hover:text-primary">Ingresar</a>
+                <a href="{% url 'user_register' %}" class="py-2 text-primary">Registrarse</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<div x-show="cart.is_open" x-transition.opacity class="fixed inset-0 z-50 bg-black/40" @click="cart.close()"></div>
+<div x-show="cart.is_open"
+     x-transition:enter="transition ease-out duration-300"
+     x-transition:enter-start="translate-x-full"
+     x-transition:enter-end="translate-x-0"
+     x-transition:leave="transition ease-in duration-200"
+     x-transition:leave-start="translate-x-0"
+     x-transition:leave-end="translate-x-full"
+     class="fixed top-0 right-0 h-full w-full max-w-md bg-surface-container-lowest dark:bg-dark-surface-container-lowest z-50 shadow-2xl flex flex-col">
+    <div class="flex items-center justify-between p-6 border-b border-surface-container-high dark:border-dark-surface-container-high">
+        <h2 class="text-xl font-headline font-bold text-soft-black">Tu Carrito</h2>
+        <button @click="cart.close()" class="p-2 hover:bg-surface-container rounded-lg transition-all">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6" x-show="cart.loading">
+        <div class="space-y-4">
+            <template x-for="i in 3" :key="i">
+                <div class="flex gap-4">
+                    <div class="w-20 h-20 rounded-xl shimmer"></div>
+                    <div class="flex-1 space-y-2">
+                        <div class="h-4 w-3/4 rounded shimmer"></div>
+                        <div class="h-3 w-1/2 rounded shimmer"></div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6" x-show="!cart.loading && cart.items.length === 0">
+        <div class="text-center py-12">
+            <span class="material-symbols-outlined text-6xl text-outline-variant mb-4">shopping_cart</span>
+            <p class="text-on-surface-variant font-body">Tu carrito está vacío</p>
+            <a href="{% url 'catalog_list' %}" @click="cart.close()" class="inline-block mt-4 px-6 py-3 text-sm font-bold text-white sunflower-gradient rounded-xl">
+                Ver Catálogo
+            </a>
+        </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-4" x-show="!cart.loading && cart.items.length > 0">
+        <template x-for="item in cart.items" :key="item.id">
+            <div class="flex gap-4 bg-surface-container dark:bg-dark-surface-container p-4 rounded-xl">
+                <img :src="item.product.primary_image || '/static/images/placeholder.png'" class="w-20 h-20 object-cover rounded-lg">
+                <div class="flex-1">
+                    <h4 class="font-headline font-bold text-sm text-soft-black dark:text-dark-on-surface" x-text="item.product.name"></h4>
+                    <p class="text-xs text-on-surface-variant dark:text-dark-on-surface-variant">Precio: $<span x-text="item.product.base_price"></span></p>
+                    <p class="text-xs text-on-surface-variant dark:text-dark-on-surface-variant">Cant: <span x-text="item.quantity"></span></p>
+                    <div class="flex items-center gap-2 mt-2">
+                        <button @click="cart.updateItem(item.id, item.quantity - 1)" class="w-7 h-7 rounded-full bg-surface-container-high dark:bg-dark-surface-container-high flex items-center justify-center text-sm font-bold">-</button>
+                        <span class="text-sm font-bold w-6 text-center" x-text="item.quantity"></span>
+                        <button @click="cart.updateItem(item.id, item.quantity + 1)" class="w-7 h-7 rounded-full bg-surface-container-high dark:bg-dark-surface-container-high flex items-center justify-center text-sm font-bold">+</button>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="font-headline font-bold text-primary">$<span x-text="item.subtotal"></span></p>
+                    <button @click="cart.removeItem(item.id)" class="text-error dark:text-red-400 text-xs mt-2 font-bold">Eliminar</button>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <div class="p-6 border-t border-surface-container-high dark:border-dark-surface-container-high bg-surface-container-lowest dark:bg-dark-surface-container-lowest" x-show="!cart.loading && cart.items.length > 0">
+        <div class="space-y-2 mb-4">
+            <div class="border-t border-surface-container-high dark:border-dark-surface-container-high pt-2 flex justify-between">
+                <span class="font-headline font-bold text-soft-black dark:text-dark-on-surface">Total</span>
+                <span class="font-headline font-extrabold text-xl text-primary">$<span x-text="Math.round(cart.total).toLocaleString('es-CL')"></span></span>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <button @click="cart.close()" class="flex-1 py-3 font-bold text-primary bg-surface-container dark:bg-dark-surface-container rounded-xl hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high transition-all">
+                Seguir Comprando
+            </button>
+            <a href="{% url 'cart_view' %}" class="flex-1 py-3 font-bold text-white sunflower-gradient rounded-xl text-center hover:brightness-110 transition-all">
+                Ir al Checkout
+            </a>
+        </div>
+        <p class="text-xs text-center text-on-surface-variant dark:text-dark-on-surface-variant mt-3">Precios en CLP con IVA incluido</p>
+    </div>
+</div>
+

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Catálogo - Tiendita Girasol{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}"/>
+{% endblock %}
+
+{% block content %}
+
+<section class="py-24 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="mb-12 fade-up">
+            <h1 class="text-4xl md:text-5xl font-headline font-black text-soft-black mb-2">
+                Nuestro Catálogo
+            </h1>
+            <p class="text-lg text-on-surface-variant font-body">
+                Explora nuestros productos de impresión digital de alta calidad
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-4 gap-8">
+            <!-- Sidebar Filters -->
+            <aside class="lg:col-span-1 fade-up" x-data="catalogFilters()" style="transition-delay: 0.1s;">
+                <div class="filter-section rounded-2xl p-6 ambient-shadow sticky top-24">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-lg font-headline font-bold text-soft-black">
+                            <span class="material-symbols-outlined align-middle mr-2">tune</span>
+                            Filtros
+                        </h2>
+                        <button @click="clearAll()" class="text-sm font-bold text-primary hover:text-primary-dim transition-colors">
+                            Limpiar
+                        </button>
+                    </div>
+
+                    <!-- Categories Filter -->
+                    <div class="mb-6 pb-6 border-b ghost-border">
+                        <h3 class="text-sm font-bold text-soft-black mb-3 uppercase tracking-wider">Categorías</h3>
+                        <div class="space-y-2">
+                            {% for category in categories %}
+                                {% if category.subcategories.all %}
+                                    <button @click="toggleCategory('cat-{{ category.id }}')" class="w-full flex items-center justify-between p-2 hover:bg-surface-container/50 rounded-lg transition-colors">
+                                        <label class="flex items-center cursor-pointer flex-1">
+                                            <input type="checkbox" name="category" value="{{ category.id }}" class="w-4 h-4 rounded accent-primary">
+                                            <span class="ml-2 text-sm text-on-surface-variant">{{ category.name }}</span>
+                                        </label>
+                                        <span class="material-symbols-outlined text-sm">expand_more</span>
+                                    </button>
+                                    <div id="cat-{{ category.id }}" class="hidden ml-4 space-y-2">
+                                        {% for sub in category.subcategories.all %}
+                                            <label class="flex items-center cursor-pointer">
+                                                <input type="checkbox" name="category" value="{{ sub.id }}" class="w-4 h-4 rounded accent-primary">
+                                                <span class="ml-2 text-sm text-on-surface-variant">{{ sub.name }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <label class="flex items-center cursor-pointer">
+                                        <input type="checkbox" name="category" value="{{ category.id }}" class="w-4 h-4 rounded accent-primary">
+                                        <span class="ml-2 text-sm text-on-surface-variant">{{ category.name }}</span>
+                                    </label>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Price Range Filter -->
+                    <div class="mb-6 pb-6 border-b ghost-border">
+                        <h3 class="text-sm font-bold text-soft-black mb-3 uppercase tracking-wider">Precio máximo</h3>
+                        <div class="flex gap-2 items-center">
+                            <input type="number" name="max_price" value="100000" class="flex-1 px-3 py-2 rounded-lg bg-surface-container dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background text-sm focus:ring-2 focus:ring-primary [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                            <span class="text-xs text-on-surface-variant">CLP</span>
+                        </div>
+                    </div>
+
+                    <!-- Stock Filter -->
+                    <div class="mb-6 pb-6 border-b ghost-border">
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" x-model="inStock" class="w-4 h-4 rounded accent-primary">
+                            <span class="ml-2 text-sm text-on-surface-variant">Solo en stock</span>
+                        </label>
+                    </div>
+
+                    <!-- Ordering -->
+                    <div class="mb-6">
+                        <h3 class="text-sm font-bold text-soft-black mb-3 uppercase tracking-wider">Ordenar por</h3>
+                        <select name="ordering" class="w-full px-3 py-2 rounded-lg bg-surface-container border-0 text-on-background text-sm focus:ring-2 focus:ring-primary">
+                            <option value="">Lo más nuevo</option>
+                            <option value="price_asc">Precio: menor a mayor</option>
+                            <option value="price_desc">Precio: mayor a menor</option>
+                        </select>
+                    </div>
+
+                    <!-- Apply Button -->
+                    <button @click="applyFilters()" class="w-full py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-dim transition-all">
+                        <span class="material-symbols-outlined align-middle mr-2 text-sm">search</span>
+                        Aplicar Filtros
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Products Grid -->
+            <div class="lg:col-span-3">
+                {% if products %}
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 fade-up" role="list" aria-label="Productos del catálogo">
+                        {% for product in products %}
+                            <article class="bg-surface-container-lowest rounded-2xl overflow-hidden product-card fade-up hover:card-hover-gradient" style="transition-delay: {{ forloop.counter|add:0 }}00ms;" role="listitem">
+                                <a href="{% url 'catalog_detail' product.slug %}" class="block relative aspect-square bg-surface-container overflow-hidden group" aria-label="Ver detalles de {{ product.name }}">
+                                    {% if product.primary_image %}
+                                        <img src="{{ product.primary_image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                    {% else %}
+                                        <div class="w-full h-full flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-6xl text-outline-variant">image</span>
+                                        </div>
+                                    {% endif %}
+                                    {% if product.stock <= 0 %}
+                                        <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                            <span class="px-4 py-2 bg-error text-white text-sm font-bold rounded-lg">Agotado</span>
+                                        </div>
+                                    {% endif %}
+                                </a>
+                                <div class="p-5">
+                                    <span class="text-xs font-bold text-primary uppercase tracking-wider">{{ product.category.name }}</span>
+                                    <h3 class="mt-2 text-base font-headline font-bold text-soft-black line-clamp-2">{{ product.name }}</h3>
+
+                                    {% if product.variants.all %}
+                                        <div class="mt-2">
+                                            <span class="text-xs product-variant">{{ product.variants.count }} variante{{ product.variants.count|pluralize }}</span>
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Price -->
+                                    <div class="mt-3">
+                                        <span class="text-lg font-headline font-bold product-price">${{ product.base_price|floatformat:0 }}</span>
+                                    </div>
+
+                                    <!-- Stock Status -->
+                                    <div class="mt-2">
+                                        {% if product.stock > 5 %}
+                                            <span class="in-stock text-xs">En stock</span>
+                                        {% elif product.stock > 0 %}
+                                            <span class="low-stock text-xs">Pocas unidades</span>
+                                        {% else %}
+                                            <span class="out-of-stock text-xs">Agotado</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- CTA -->
+                                    <div class="mt-4">
+                                        <a href="{% url 'catalog_detail' product.slug %}" class="block w-full py-2 text-center text-sm font-bold text-white add-to-cart-btn rounded-lg hover:brightness-110 transition-all">
+                                            Ver detalles
+                                        </a>
+                                    </div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if is_paginated %}
+                        <div class="mt-12 flex items-center justify-center gap-2 fade-up">
+                            {% if page_obj.has_previous %}
+                                <a href="?page=1{% for key, value in filters.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="p-2 rounded-lg hover:bg-surface-container transition-colors">
+                                    <span class="material-symbols-outlined">first_page</span>
+                                </a>
+                                <a href="?page={{ page_obj.previous_page_number }}{% for key, value in filters.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="p-2 rounded-lg hover:bg-surface-container transition-colors">
+                                    <span class="material-symbols-outlined">chevron_left</span>
+                                </a>
+                            {% endif %}
+
+                            <div class="flex items-center gap-1">
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == num %}
+                                        <span class="px-3 py-2 rounded-lg bg-primary text-white font-bold">{{ num }}</span>
+                                    {% elif num > page_obj.number|add:'-2' and num < page_obj.number|add:'3' %}
+                                        <a href="?page={{ num }}{% for key, value in filters.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="px-3 py-2 rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant">{{ num }}</a>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+
+                            {% if page_obj.has_next %}
+                                <a href="?page={{ page_obj.next_page_number }}{% for key, value in filters.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="p-2 rounded-lg hover:bg-surface-container transition-colors">
+                                    <span class="material-symbols-outlined">chevron_right</span>
+                                </a>
+                                <a href="?page={{ page_obj.paginator.num_pages }}{% for key, value in filters.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="p-2 rounded-lg hover:bg-surface-container transition-colors">
+                                    <span class="material-symbols-outlined">last_page</span>
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-state fade-up">
+                        <span class="material-symbols-outlined empty-state-icon">storefront</span>
+                        <h2 class="empty-state-title">No se encontraron productos</h2>
+                        <p class="empty-state-subtitle mt-2">Intenta ajustar los filtros para ver más resultados</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/catalog-filters.js' %}"></script>
+{% endblock %}

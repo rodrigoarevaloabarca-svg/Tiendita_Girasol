@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mis Pedidos | Tiendita Girasol{% endblock %}
+
+{% block og_title %}Mis Pedidos - Tiendita Girasol{% endblock %}
+{% block twitter_title %}Mis Pedidos | Tiendita Girasol{% endblock %}
+
+{% block content %}
+<section class="py-32 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen" role="main" aria-label="Mis pedidos">
+    <div class="max-w-5xl mx-auto">
+        <h1 class="text-4xl font-headline font-black text-soft-black mb-8 fade-up">Mis Pedidos</h1>
+
+        {% if orders %}
+        <div class="bg-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-2xl overflow-hidden ambient-shadow">
+            <div class="overflow-x-auto">
+                <table class="w-full" role="table" aria-label="Lista de pedidos">
+                    <thead>
+                        <tr class="bg-surface-container dark:bg-dark-surface-container">
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Número</th>
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Fecha</th>
+                            <th scope="col" class="text-left px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Estado</th>
+                            <th scope="col" class="text-right px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Total</th>
+                            <th scope="col" class="text-right px-6 py-4 text-sm font-bold text-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-surface-container-high dark:divide-dark-surface-container-high">
+                        {% for order in orders %}
+                        <tr class="hover:bg-surface-container dark:hover:bg-dark-surface-container transition-colors">
+                            <td class="px-6 py-5">
+                                <span class="font-headline font-bold text-soft-black">{{ order.order_number }}</span>
+                            </td>
+                            <td class="px-6 py-5">
+                                <time class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant" datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"d M Y, H:i" }}</time>
+                            </td>
+                            <td class="px-6 py-5">
+                                <span class="inline-block px-3 py-1 text-xs font-bold rounded-full
+                                    {% if order.status == 'PENDING' %}bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400
+                                    {% elif order.status == 'CONFIRMED' %}bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400
+                                    {% elif order.status == 'PROCESSING' %}bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400
+                                    {% elif order.status == 'SHIPPED' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
+                                    {% elif order.status == 'DELIVERED' %}bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300
+                                    {% elif order.status == 'CANCELLED' %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400
+                                    {% endif %}"
+                                    role="status" aria-label="Estado: {{ order.get_status_display }}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-5 text-right">
+                                <span class="font-headline font-bold text-primary dark:text-dark-primary">${{ order.total_amount|floatformat:0 }}</span>
+                            </td>
+                            <td class="px-6 py-5 text-right">
+                                <a href="{% url 'order_detail' order.order_number %}" class="text-sm font-bold text-primary dark:text-dark-primary hover:underline" aria-label="Ver detalle del pedido {{ order.order_number }}">
+                                    Ver detalle
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-24" role="status" aria-label="No hay pedidos">
+            <div class="w-32 h-32 mx-auto mb-6 rounded-full bg-surface-container dark:bg-dark-surface-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-6xl text-outline-variant dark:text-dark-on-surface-variant" aria-hidden="true">receipt_long</span>
+            </div>
+            <h2 class="text-2xl font-headline font-bold text-soft-black mb-2">No tienes pedidos aún</h2>
+            <p class="text-on-surface-variant dark:text-dark-on-surface-variant font-body mb-8">Cuando realices tu primera compra, aparecerá aquí</p>
+            <a href="{% url 'catalog_list' %}" class="inline-block px-8 py-4 text-base font-bold text-white sunflower-gradient rounded-xl ambient-shadow hover:brightness-110 transition-all" aria-label="Explorar catálogo de productos">
+                Explorar Catálogo
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

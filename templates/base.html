@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="Tiendita Girasol - Servicios de impresión digital en Chile. Tarjetas, packaging, merchandising y más. Diseño profesional con entrega rápida."/>
+    <meta name="keywords" content="impresión digital, tarjetas de presentación, packaging, merchandising, stickers, Chile, Santiago"/>
+    <meta name="author" content="Tiendita Girasol"/>
+    <meta name="robots" content="index, follow"/>
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website"/>
+    <meta property="og:title" content="{% block og_title %}Tiendita Girasol | Tu creatividad, nuestra impresión{% endblock %}"/>
+    <meta property="og:description" content="Servicios de impresión digital de alta calidad. Tarjetas, packaging, merchandising y más."/>
+    <meta property="og:image" content="{% block og_image %}{% static 'images/girasol-hero.png' %}{% endblock %}"/>
+    <meta property="og:url" content="{{ request.build_absolute_uri }}"/>
+    <meta property="og:site_name" content="Tiendita Girasol"/>
+    
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" content="{% block twitter_title %}Tiendita Girasol{% endblock %}"/>
+    <meta name="twitter:description" content="Servicios de impresión digital de alta calidad en Chile."/>
+    
+    <!-- Favicon SVG inline -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='8' fill='%236b5b00'/%3E%3Cellipse cx='32' cy='14' rx='6' ry='10' fill='%23fdd800'/%3E%3Cellipse cx='32' cy='50' rx='6' ry='10' fill='%23fdd800'/%3E%3Cellipse cx='14' cy='32' rx='10' ry='6' fill='%23fdd800'/%3E%3Cellipse cx='50' cy='32' rx='10' ry='6' fill='%23fdd800'/%3E%3Cellipse cx='20' cy='20' rx='6' ry='10' fill='%23fdd800' transform='rotate(-45 20 20)'/%3E%3Cellipse cx='44' cy='20' rx='6' ry='10' fill='%23fdd800' transform='rotate(45 44 20)'/%3E%3Cellipse cx='20' cy='44' rx='6' ry='10' fill='%23fdd800' transform='rotate(45 20 44)'/%3E%3Cellipse cx='44' cy='44' rx='6' ry='10' fill='%23fdd800' transform='rotate(-45 44 44)'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%235d4f00'/%3E%3C/svg%3E"/>
+    
+    <title>{% block title %}Tiendita Girasol | Tu creatividad, nuestra impresión.{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        // Check for saved theme preference, otherwise use system preference
+        const savedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        
+        if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+        
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#6b5b00",
+                        "primary-container": "#fdd800",
+                        "primary-fixed": "#fdd800",
+                        "primary-dim": "#5d4f00",
+                        secondary: "#3e616a",
+                        "secondary-container": "#c4e9f4",
+                        tertiary: "#516200",
+                        "tertiary-container": "#d5f26c",
+                        surface: "#f6f6f9",
+                        "surface-container": "#e7e8eb",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f0f0f3",
+                        "surface-container-high": "#e1e2e6",
+                        "surface-container-highest": "#dbdde0",
+                        "on-surface": "#2d2f31",
+                        "on-background": "#2d2f31",
+                        "on-surface-variant": "#5a5c5e",
+                        error: "#b02500",
+                        success: "#1a6b3c",
+                        warning: "#7a4f00",
+                        "outline-variant": "#acadaf",
+                        // Dark mode colors
+                        dark: {
+                            surface: "#121212",
+                            "surface-container": "#1e1e1e",
+                            "surface-container-lowest": "#0a0a0a",
+                            "surface-container-low": "#161616",
+                            "surface-container-high": "#2a2a2a",
+                            "surface-container-highest": "#323232",
+                            "on-surface": "#e3e3e5",
+                            "on-background": "#e3e3e5",
+                            "on-surface-variant": "#a0a0a2",
+                            "outline-variant": "#424242",
+                            "primary-container": "#6b5b00",
+                            primary: "#fdd800",
+                            error: "#ff6b4a",
+                            success: "#4caf82",
+                            warning: "#f5b940",
+                        }
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        "2xl": "1rem",
+                        full: "9999px"
+                    },
+                    fontFamily: {
+                        headline: ["Plus Jakarta Sans", "sans-serif"],
+                        body: ["Manrope", "sans-serif"],
+                        label: ["Manrope", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+    <link rel="stylesheet" href="{% static 'css/girasol.css' %}"/>
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="bg-surface dark:bg-dark-surface font-body text-on-background dark:text-dark-on-background selection:bg-primary-container"
+      x-data="{ global: globalApp(), cart: cartData() }" x-init="global.init(); cart.init(); cart.fetch()"
+      role="document">
+
+    {% include 'partials/navbar.html' %}
+
+    {% include 'partials/messages.html' %}
+
+    <main id="main-content" role="main" class="pt-20 min-h-screen">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include 'partials/footer.html' %}
+
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="{% static 'js/alpine_store.js' %}"></script>
+    <script src="{% static 'js/scroll_animations.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

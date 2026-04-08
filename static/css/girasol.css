@@ -1,0 +1,157 @@
+/* ============================================================
+   Girasol — Estilos globales
+   Cargado en base.html. Complementa Tailwind CDN.
+   ============================================================ */
+
+/* Material Symbols */
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+.material-symbols-filled {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ---- Sunflower logo animation ---- */
+@keyframes sunflower-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+@keyframes petal-rotate {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(5deg); }
+}
+.sunflower-animated {
+    animation: sunflower-pulse 3s ease-in-out infinite;
+}
+.sunflower-animated .petal {
+    transform-origin: 32px 32px;
+    animation: petal-rotate 4s ease-in-out infinite;
+}
+
+/* ---- Footer sunflower plant ---- */
+@keyframes sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+@keyframes leafSway {
+    0%, 100% { transform: scaleX(1) rotate(0deg); }
+    50% { transform: scaleX(1.05) rotate(2deg); }
+}
+@keyframes petalPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.9; }
+}
+.sunflower-stem { animation: sway 4s ease-in-out infinite; transform-origin: bottom center; }
+.sunflower-leaf-left { animation: leafSway 3s ease-in-out infinite; transform-origin: left center; }
+.sunflower-leaf-right { animation: leafSway 3s ease-in-out infinite reverse; transform-origin: right center; }
+.sunflower-petals { animation: petalPulse 3s ease-in-out infinite; transform-origin: center; }
+
+/* ---- Glassmorphism ---- */
+.glass-card {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+.dark .glass-card {
+    background: rgba(18, 18, 18, 0.7);
+}
+
+/* ---- Shadows ---- */
+.ambient-shadow {
+    box-shadow: 0 8px 32px rgba(45, 47, 49, 0.06);
+}
+.dark .ambient-shadow {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+.clay-shadow {
+    box-shadow: 0 20px 40px rgba(45, 47, 49, 0.06);
+}
+.dark .clay-shadow {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- Gradients ---- */
+.sunflower-gradient {
+    background: linear-gradient(135deg, #fdd800 0%, #6b5b00 100%);
+}
+.custom-gradient-btn {
+    background: linear-gradient(135deg, #6b5b00, #fdd800);
+}
+.card-hover-gradient {
+    background: linear-gradient(135deg, rgba(253, 216, 0, 0.05) 0%, rgba(107, 91, 0, 0.05) 100%);
+}
+
+/* ---- Borders ---- */
+.ghost-border {
+    border: 1px solid rgba(45, 47, 49, 0.15);
+}
+.dark .ghost-border {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ---- Text helpers ---- */
+.text-soft-black {
+    color: #2d2f31;
+}
+.dark .text-soft-black {
+    color: #e3e3e5;
+}
+
+/* ---- Shimmer skeleton ---- */
+.shimmer {
+    background: linear-gradient(90deg, #f0f0f3 25%, #e7e8eb 50%, #f0f0f3 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+.dark .shimmer {
+    background: linear-gradient(90deg, #2a2a2a 25%, #323232 50%, #2a2a2a 75%);
+    background-size: 200% 100%;
+}
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* ---- Scroll animations (clases aplicadas por scroll_animations.js) ---- */
+.fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+.fade-in {
+    opacity: 0;
+    transition: opacity 0.6s ease-out;
+}
+.fade-in.visible { opacity: 1; }
+
+.slide-right {
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.slide-right.visible { opacity: 1; transform: translateX(0); }
+
+.scale-in {
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.scale-in.visible { opacity: 1; transform: scale(1); }
+
+/* ---- Product card ---- */
+.product-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+.product-card:hover {
+    transform: translateY(-8px);
+}
+
+/* ---- Clay 3D icon ---- */
+.clay-icon {
+    background: linear-gradient(135deg, #d5f26c 0%, #516200 100%);
+    box-shadow:
+        8px 8px 16px rgba(81, 98, 0, 0.2),
+        -4px -4px 12px rgba(255, 255, 255, 0.4);
+}

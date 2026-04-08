@@ -1,0 +1,69 @@
+/* ============================================================
+   Landing page — estilos específicos
+   ============================================================ */
+
+.hero-gradient {
+    background: linear-gradient(135deg, #f6f6f9 0%, #e7e8eb 100%);
+}
+.dark .hero-gradient {
+    background: linear-gradient(135deg, #121212 0%, #1e1e1e 100%);
+}
+
+.sunflower-glow {
+    box-shadow: 0 40px 80px rgba(107, 91, 0, 0.15), 0 20px 40px rgba(253, 216, 0, 0.1);
+}
+.dark .sunflower-glow {
+    box-shadow: 0 40px 80px rgba(107, 91, 0, 0.3), 0 20px 40px rgba(253, 216, 0, 0.2);
+}
+
+.floating-badge {
+    animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+}
+
+/* Service Icons - Clay 3D */
+.service-icon {
+    background: linear-gradient(135deg, #d5f26c, #516200);
+    box-shadow:
+        8px 8px 16px rgba(81, 98, 0, 0.2),
+        -4px -4px 12px rgba(255, 255, 255, 0.4);
+}
+.dark .service-icon {
+    background: linear-gradient(135deg, #a4c94f, #3e4b00);
+    box-shadow:
+        8px 8px 16px rgba(62, 75, 0, 0.3),
+        -4px -4px 12px rgba(30, 30, 30, 0.4);
+}
+
+/* CTA section */
+.cta-gradient {
+    background: linear-gradient(135deg, #fdd800 0%, #6b5b00 100%);
+}
+.dark .cta-gradient {
+    background: linear-gradient(135deg, #6b5b00 0%, #fdd800 100%);
+}
+
+/* Hero floating sunflower */
+.hero-sunflower {
+    position: relative;
+    animation: float-sunflower 8s ease-in-out infinite;
+}
+@keyframes float-sunflower {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(2deg); }
+}
+
+/* Services responsive grid */
+.services-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+@media (min-width: 640px) {
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+    .services-grid { grid-template-columns: repeat(3, 1fr); }
+}

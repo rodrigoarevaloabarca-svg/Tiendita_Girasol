@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tiendita Girasol | Servicios de impresión digital{% endblock %}
+
+{% block og_title %}Tiendita Girasol | Impresión digital con alma orgánica{% endblock %}
+{% block twitter_title %}Tiendita Girasol - Impresión Digital{% endblock %}
+{% block og_description %}Servicios de impresión digital de alta calidad en Chile. Tarjetas de presentación, packaging, merchandising y más.{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/landing.css' %}"/>
+{% endblock %}
+
+{% block content %}
+
+<section class="hero-gradient relative overflow-hidden pt-32 pb-24 px-4 md:px-8" role="region" aria-label="Hero principal">
+    <canvas id="hero-canvas" class="absolute inset-0 w-full h-full opacity-30" aria-hidden="true"></canvas>
+    <div class="max-w-7xl mx-auto">
+        <div class="grid lg:grid-cols-12 gap-8 items-center relative z-10">
+            <!-- Text Content - Left side with overlap -->
+            <div class="lg:col-span-7 hero-content-overlap fade-up">
+                <span class="inline-block px-4 py-2 bg-tertiary-container/60 text-tertiary text-sm font-bold rounded-full mb-6">
+                    <span class="material-symbols-outlined text-sm align-middle mr-1" aria-hidden="true">palette</span>
+                    Graphic Studio
+                </span>
+                <h1 class="display-lg font-headline font-black text-soft-black">
+                    Impresión con alma orgánica,<br>
+                    <span class="italic text-primary">precisión digital</span>
+                </h1>
+                <p class="mt-6 text-lg text-on-surface-variant dark:text-dark-on-surface-variant max-w-lg font-body leading-relaxed">
+                    Diseñamos e imprimimos todo lo que tu marca necesita. Desde tarjetas de presentación hasta packaging personalizado, hacemos realidad tus ideas.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <a href="{% url 'catalog_list' %}" class="px-8 py-4 text-base font-bold text-white sunflower-gradient rounded-xl ambient-shadow hover:brightness-110 transition-all">
+                        Ver Catalogo
+                    </a>
+                    <a href="#services" class="px-8 py-4 text-base font-bold text-primary dark:text-dark-primary bg-surface-container-lowest dark:bg-dark-surface-container rounded-xl hover:bg-surface-container dark:hover:bg-dark-surface-container-high transition-all ghost-border">
+                        Nuestra Historia
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Hero Image - Right side with floating 3D sunflower -->
+            <div class="lg:col-span-5 relative hero-image-layer fade-up" style="transition-delay: 0.2s;">
+                <div class="hero-sunflower relative">
+                    <img src="{% static 'images/girasol-hero.png' %}" alt="Tiendita Girasol" class="w-full max-w-lg mx-auto rounded-3xl sunflower-glow object-cover" onerror="this.src='https://scontent.fqrc2-1.fna.fbcdn.net/v/t39.30808-6/481264235_1202050381922246_5986819720017688871_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=2a1932&_nc_ohc=zR2NWquHH3wQ7kNvwH7MIS_&_nc_oc=AdpIP5xsGGotHHj_RKxwmKjCy2MAGcjoR14cE6Zs6kFQgZIP3H2DpiSTf1o-zClzRP4&_nc_zt=23&_nc_ht=scontent.fqrc2-1.fna&_nc_gid=AaEPkK9jxkC0s1R5hrD0wQ&_nc_ss=7a389&oh=00_Af3LlQD2OJN_x_RVV5aqB3jcD8YMlaRfgLoUc7crO1fPgw&oe=69D87E26'">
+                    <!-- Floating clay badge - overlap effect -->
+                    <div class="floating-badge absolute -bottom-6 -left-6 glass-card ambient-shadow rounded-2xl p-5" style="z-index: 20;">
+                        <div class="text-center">
+                            <span class="block text-3xl font-black text-primary font-headline">500+</span>
+                            <span class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant font-body">Proyectos</span>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-outline-variant/30 text-center">
+                            <span class="material-symbols-outlined text-tertiary text-sm align-middle">verified</span>
+                            <span class="text-sm font-bold text-on-surface dark:text-dark-on-surface ml-1">Calidad Garantizada</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Decorative glow behind -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full max-w-md max-h-md bg-gradient-to-br from-primary-container/30 to-transparent rounded-full blur-3xl -z-10"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="services" class="py-24 px-4 md:px-8 bg-surface dark:bg-dark-surface" role="region" aria-labelledby="services-heading">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 fade-up">
+            <span class="inline-block px-4 py-2 bg-primary-container/30 text-primary text-sm font-bold rounded-full mb-4">
+                Nuestros Servicios
+            </span>
+            <h2 id="services-heading" class="text-3xl md:text-5xl font-headline font-black text-soft-black tracking-tight">
+                Lo que hacemos mejor
+            </h2>
+            <p class="mt-4 text-lg text-on-surface-variant dark:text-dark-on-surface-variant max-w-2xl mx-auto font-body">
+                Soluciones integrales para tu marca, desde el concepto hasta el producto final.
+            </p>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Diseño 3D -->
+            <div class="bg-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-8 fade-up transition-all duration-150 hover:-translate-y-1" style="transition-delay: 0.1s;">
+                <div class="w-16 h-16 rounded-2xl service-icon flex items-center justify-center mb-6">
+                    <span class="material-symbols-outlined text-3xl text-white">view_in_ar</span>
+                </div>
+                <h3 class="text-xl font-headline font-bold text-soft-black mb-3">Diseño 3D</h3>
+                <p class="text-on-surface-variant dark:text-dark-on-surface-variant font-body leading-relaxed">Modelado y prototipado 3D para tus productos. Visualiza antes de producir.</p>
+            </div>
+            <!-- Impresión Digital -->
+            <div class="bg-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-8 fade-up transition-all duration-150 hover:-translate-y-1" style="transition-delay: 0.2s;">
+                <div class="w-16 h-16 rounded-2xl service-icon flex items-center justify-center mb-6">
+                    <span class="material-symbols-outlined text-3xl text-white">print</span>
+                </div>
+                <h3 class="text-xl font-headline font-bold text-soft-black mb-3">Impresión Digital</h3>
+                <p class="text-on-surface-variant dark:text-dark-on-surface-variant font-body leading-relaxed">Impresión de alta calidad en diversos materiales. Colores vibrantes y detalles nítidos.</p>
+            </div>
+            <!-- Packaging -->
+            <div class="bg-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-8 fade-up transition-all duration-150 hover:-translate-y-1" style="transition-delay: 0.3s;">
+                <div class="w-16 h-16 rounded-2xl service-icon flex items-center justify-center mb-6">
+                    <span class="material-symbols-outlined text-3xl text-white">inventory_2</span>
+                </div>
+                <h3 class="text-xl font-headline font-bold text-soft-black mb-3">Packaging</h3>
+                <p class="text-on-surface-variant dark:text-dark-on-surface-variant font-body leading-relaxed">Empaques personalizados que reflejan la esencia de tu marca y enamoran al cliente.</p>
+            </div>
+            <!-- Merchandising -->
+            <div class="bg-surface-container-lowest dark:bg-dark-surface-container rounded-2xl p-8 fade-up transition-all duration-150 hover:-translate-y-1" style="transition-delay: 0.4s;">
+                <div class="w-16 h-16 rounded-2xl service-icon flex items-center justify-center mb-6">
+                    <span class="material-symbols-outlined text-3xl text-white">storefront</span>
+                </div>
+                <h3 class="text-xl font-headline font-bold text-soft-black mb-3">Merchandising</h3>
+                <p class="text-on-surface-variant dark:text-dark-on-surface-variant font-body leading-relaxed">Artículos promocionales únicos: tazas, camisetas, stickers y mucho más.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-24 px-4 md:px-8 bg-surface dark:bg-dark-surface" role="region" aria-labelledby="featured-heading">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 fade-up">
+            <span class="inline-block px-4 py-2 bg-tertiary-container/60 text-tertiary text-sm font-bold rounded-full mb-4">
+                Productos Destacados
+            </span>
+            <h2 id="featured-heading" class="text-3xl md:text-5xl font-headline font-black text-soft-black tracking-tight">
+                Lo más popular
+            </h2>
+
+        </div>
+        {% if featured_products %}
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" role="list" aria-label="Productos destacados">
+            {% for product in featured_products %}
+            <!-- Tonal Layering - Card without borders/lines -->
+            <article class="bg-surface-container-lowest dark:bg-dark-surface-container rounded-2xl overflow-hidden fade-up transition-all duration-150 hover:-translate-y-1" style="transition-delay: {{ forloop.counter|add:0 }}00ms;" role="listitem">
+                <a href="{% url 'catalog_detail' product.slug %}" class="block relative aspect-square bg-surface-container dark:bg-dark-surface-container-high overflow-hidden group" aria-label="Ver detalles de {{ product.name }}">
+                    {% if product.primary_image %}
+                    <img src="{{ product.primary_image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                    {% else %}
+                    <div class="w-full h-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-6xl text-outline-variant">image</span>
+                    </div>
+                    {% endif %}
+                    {% if product.stock <= 0 %}
+                    <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
+                        <span class="px-4 py-2 bg-error text-white text-sm font-bold rounded-lg">Agotado</span>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="p-5">
+                    <span class="text-xs font-bold text-primary dark:text-dark-primary uppercase tracking-wider">{{ product.category.name }}</span>
+                    <h3 class="mt-1 text-lg font-headline font-bold text-soft-black">{{ product.name }}</h3>
+                    <!-- Price separated only by whitespace (min 24px) -->
+                    <div class="mt-4">
+                        <span class="text-xl font-headline font-extrabold text-primary dark:text-dark-primary">${{ product.base_price|floatformat:0 }}</span>
+                        <span class="text-xs text-on-surface-variant dark:text-dark-on-surface-variant ml-1">IVA incl.</span>
+                    </div>
+                    <div class="mt-4">
+                        <a href="{% url 'catalog_detail' product.slug %}" class="inline-block w-full py-3 text-center text-sm font-bold text-white sunflower-gradient rounded-xl hover:brightness-110 transition-all" aria-label="Añadir {{ product.name }} al carrito">
+                            Añadir
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-12 fade-up">
+            <a href="{% url 'catalog_list' %}" class="inline-block px-8 py-4 text-base font-bold text-primary dark:text-dark-primary bg-surface-container-lowest dark:bg-dark-surface-container rounded-xl hover:bg-surface-container dark:hover:bg-dark-surface-container-high transition-all ghost-border ambient-shadow">
+                Ver todo el catalogo
+                <span class="material-symbols-outlined align-middle ml-1">arrow_forward</span>
+            </a>
+        </div>
+        {% else %}
+        <div class="text-center py-16 fade-up">
+            <span class="material-symbols-outlined text-6xl text-outline-variant mb-4">storefront</span>
+            <p class="text-on-surface-variant dark:text-dark-on-surface-variant font-body text-lg">Próximamente productos destacados</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="py-24 px-4 md:px-8 sunflower-gradient relative overflow-hidden">
+    <div class="max-w-3xl mx-auto text-center relative z-10 fade-up">
+        <h2 class="text-3xl md:text-5xl font-headline font-black text-white tracking-tight">
+            ¿Tienes un proyecto en mente?
+        </h2>
+        <p class="mt-4 text-lg text-white/80 max-w-xl mx-auto font-body">
+            Suscríbete y recibe ofertas exclusivas, novedades y consejos para tu marca.
+        </p>
+        <form class="mt-8 flex flex-col sm:flex-row gap-4 max-w-lg mx-auto" action="#" method="POST">
+            {% csrf_token %}
+            <input type="email" name="email" placeholder="tu@email.com" required
+                   class="flex-1 px-6 py-4 rounded-xl bg-white/20 backdrop-blur-sm text-white placeholder:text-white/60 border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/50 font-body">
+            <button type="submit" class="px-8 py-4 bg-white text-primary font-headline font-bold rounded-xl hover:bg-white/90 transition-all ambient-shadow">
+                Suscribirme
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="{% static 'js/three_hero.js' %}"></script>
+{% endblock %}

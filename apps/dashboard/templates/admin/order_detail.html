@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pedido {{ order.order_number }} | Admin{% endblock %}
+
+{% block content %}
+<section class="py-32 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen" x-data="adminOrderDetail()" data-order-number="{{ order.order_number }}" data-status="{{ order.status }}" role="main" aria-label="Detalle del pedido {{ order.order_number }}">
+    <div class="max-w-5xl mx-auto">
+        <nav class="flex items-center gap-2 text-sm text-on-surface-variant dark:text-dark-on-surface-variant mb-8 fade-up" aria-label="Navegacion">
+            <a href="{% url 'admin_dashboard' %}" class="hover:text-primary transition-colors">Dashboard</a>
+            <span class="material-symbols-outlined text-sm">chevron_right</span>
+            <a href="{% url 'admin_orders' %}" class="hover:text-primary transition-colors">Pedidos</a>
+            <span class="material-symbols-outlined text-sm">chevron_right</span>
+            <span class="text-on-surface dark:text-dark-on-surface font-bold" aria-current="page">{{ order.order_number }}</span>
+        </nav>
+
+        <div class="glass-card clay-shadow rounded-2xl p-8 md:p-10 mb-8 fade-up">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8 pb-8 border-b border-surface-container-high dark:border-dark-surface-container-high">
+                <div>
+                    <h1 class="text-3xl font-headline font-black text-on-surface dark:text-dark-on-surface">{{ order.order_number }}</h1>
+                    <p class="text-on-surface-variant dark:text-dark-on-surface-variant mt-1">{{ order.created_at|date:"d M Y, H:i" }}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'shipping_label' order.order_number %}"
+                       target="_blank"
+                       class="px-4 py-2 bg-green-600 dark:bg-green-700 text-white rounded-xl font-bold hover:bg-green-700 dark:hover:bg-green-600 transition-all flex items-center gap-2">
+                        <span class="material-symbols-outlined">local_shipping</span>
+                        Imprimir Etiqueta
+                    </a>
+                    <select x-model="newStatus" @change="updateStatus"
+                            class="px-4 py-2 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background text-sm font-bold focus:ring-2 focus:ring-primary transition-all">
+                        <option value="PENDING" {% if order.status == 'PENDING' %}selected{% endif %}>Pendiente</option>
+                        <option value="CONFIRMED" {% if order.status == 'CONFIRMED' %}selected{% endif %}>Confirmado</option>
+                        <option value="PROCESSING" {% if order.status == 'PROCESSING' %}selected{% endif %}>En Proceso</option>
+                        <option value="SHIPPED" {% if order.status == 'SHIPPED' %}selected{% endif %}>Enviado</option>
+                        <option value="DELIVERED" {% if order.status == 'DELIVERED' %}selected{% endif %}>Entregado</option>
+                        <option value="CANCELLED" {% if order.status == 'CANCELLED' %}selected{% endif %}>Cancelado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="p-6 bg-surface-container dark:bg-dark-surface-container rounded-xl">
+                    <h3 class="font-headline font-bold text-on-surface dark:text-dark-on-surface mb-3">Cliente</h3>
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">Nombre: <span class="font-bold text-on-surface dark:text-dark-on-surface">{{ order.user.get_full_name|default:order.shipping_name }}</span></p>
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant mt-1">Email: <span class="font-bold text-on-surface dark:text-dark-on-surface">{{ order.user.email|default:order.shipping_email }}</span></p>
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant mt-1">Telefono: <span class="font-bold text-on-surface dark:text-dark-on-surface">{{ order.user.phone|default:order.shipping_phone|default:"N/A" }}</span></p>
+                </div>
+                <div class="p-6 bg-surface-container dark:bg-dark-surface-container rounded-xl">
+                    <h3 class="font-headline font-bold text-on-surface dark:text-dark-on-surface mb-3">Envio</h3>
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">{{ order.shipping_address }}</p>
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">{{ order.shipping_city }}</p>
+                </div>
+            </div>
+
+            <h2 class="text-xl font-headline font-bold text-on-surface dark:text-dark-on-surface mb-4">Productos</h2>
+            <div class="space-y-4 mb-8">
+                {% for item in order.items.all %}
+                <div class="flex items-center justify-between p-4 bg-surface-container dark:bg-dark-surface-container rounded-xl">
+                    <div class="flex items-center gap-4">
+                        {% if item.product.primary_image %}
+                        <img src="{{ item.product.primary_image.url }}" class="w-16 h-16 object-cover rounded-lg">
+                        {% else %}
+                        <div class="w-16 h-16 rounded-lg bg-surface-container-high dark:bg-dark-surface-container-high flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl text-outline-variant dark:text-dark-outline-variant">image</span>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <p class="font-headline font-bold text-on-surface dark:text-dark-on-surface">{{ item.product.name }}</p>
+                            <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">
+                                {% if item.variant %}{{ item.variant.name }}{% else %}Estándar{% endif %}
+                                &middot; x{{ item.quantity }}
+                            </p>
+                        </div>
+                    </div>
+                    <p class="font-headline font-bold text-primary">${{ item.subtotal|floatformat:0 }}</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="p-6 bg-surface-container dark:bg-dark-surface-container rounded-xl">
+                    <h3 class="font-headline font-bold text-on-surface dark:text-dark-on-surface mb-3">
+                        <span class="material-symbols-outlined text-lg align-middle mr-1">payments</span>
+                        Pago
+                    </h3>
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">Metodo: <span class="font-bold text-on-surface dark:text-dark-on-surface">{{ order.get_payment_method_display }}</span></p>
+                    {% if order.receipt %}
+                    <div class="mt-4 p-4 bg-surface-container-high dark:bg-dark-surface-container-high rounded-xl">
+                        <p class="text-sm font-bold text-on-surface dark:text-dark-on-surface mb-2">Comprobante de Pago</p>
+                        <img src="{{ order.receipt.url }}" class="w-full max-h-64 object-contain rounded-lg bg-surface-container dark:bg-dark-surface-container">
+                        <div class="flex gap-2 mt-3">
+                            <button @click="verifyReceipt(true)" class="px-4 py-2 text-sm font-bold text-white custom-gradient-btn rounded-lg hover:brightness-110 transition-all">
+                                Aprobar
+                            </button>
+                            <button @click="verifyReceipt(false)" class="px-4 py-2 text-sm font-bold text-error dark:text-red-400 bg-surface-container dark:bg-dark-surface-container rounded-lg hover:bg-surface-container-high dark:hover:bg-dark-surface-container-high transition-all">
+                                Rechazar
+                            </button>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant mt-2">Sin comprobante adjunto</p>
+                    {% endif %}
+                </div>
+                <div class="p-6 bg-surface-container dark:bg-dark-surface-container rounded-xl">
+                    <h3 class="font-headline font-bold text-on-surface dark:text-dark-on-surface mb-3">Total</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-on-surface-variant dark:text-dark-on-surface-variant">Subtotal</span>
+                            <span class="font-bold text-on-surface dark:text-dark-on-surface">${{ order.subtotal|floatformat:0 }}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-on-surface-variant dark:text-dark-on-surface-variant">Envio</span>
+                            <span class="font-bold text-on-surface dark:text-dark-on-surface">${{ order.shipping_cost|default:0|floatformat:0 }}</span>
+                        </div>
+                        <div class="pt-3 border-t border-surface-container-high dark:border-dark-surface-container-high flex justify-between">
+                            <span class="font-headline font-bold text-lg text-on-surface dark:text-dark-on-surface">Total</span>
+                            <span class="font-headline font-extrabold text-2xl text-primary">${{ order.total_amount|floatformat:0 }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div x-show="msg" :class="msgError ? 'bg-error/10 dark:bg-dark-error/20 text-error dark:text-dark-error' : 'bg-tertiary-container/60 dark:bg-tertiary/20 text-tertiary'" class="p-4 rounded-xl text-sm text-center" x-text="msg"></div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/admin-order-detail.js' %}"></script>
+{% endblock %}

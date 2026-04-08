@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - Tiendita Girasol{% endblock %}
+
+{% block og_title %}{{ product.name }} - Tiendita Girasol{% endblock %}
+{% block twitter_title %}{{ product.name }} - Tiendita Girasol{% endblock %}
+{% block og_description %}{{ product.short_desc|default:product.description|truncatewords:20 }}{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}"/>
+{% endblock %}
+
+{% block content %}
+<section class="py-24 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen">
+    <div class="max-w-7xl mx-auto">
+
+        <!-- Breadcrumb -->
+        <nav class="mb-8 text-sm text-on-surface-variant dark:text-dark-on-surface-variant fade-up" aria-label="Breadcrumb">
+            <ol class="flex items-center gap-2">
+                <li><a href="{% url 'catalog_list' %}" class="hover:text-primary dark:hover:text-dark-primary transition-colors">Catálogo</a></li>
+                <li><span class="material-symbols-outlined text-sm align-middle">chevron_right</span></li>
+                <li><a href="{% url 'catalog_list' %}?category={{ product.category.id }}" class="hover:text-primary dark:hover:text-dark-primary transition-colors">{{ product.category.name }}</a></li>
+                <li><span class="material-symbols-outlined text-sm align-middle">chevron_right</span></li>
+                <li class="text-on-background dark:text-dark-on-background font-semibold">{{ product.name }}</li>
+            </ol>
+        </nav>
+
+        <!-- Product Layout -->
+        <div class="grid lg:grid-cols-2 gap-12 mb-20">
+
+            <!-- Image Gallery -->
+            <div x-data="imageGallery()" class="fade-up">
+                <div class="product-detail-image aspect-square overflow-hidden mb-4">
+                    <template x-if="images.length > 0">
+                        <img :src="images[activeImage].url" :alt="'{{ product.name }}'" class="w-full h-full object-cover">
+                    </template>
+                    <template x-if="images.length === 0">
+                        <div class="w-full h-full flex items-center justify-center bg-surface-container dark:bg-dark-surface-container">
+                            <span class="material-symbols-outlined text-8xl text-outline-variant dark:text-dark-outline-variant">image</span>
+                        </div>
+                    </template>
+                </div>
+                <!-- Thumbnails -->
+                <template x-if="images.length > 1">
+                    <div class="flex gap-3 overflow-x-auto pb-2">
+                        <template x-for="(img, idx) in images" :key="idx">
+                            <button @click="activeImage = idx"
+                                    :class="activeImage === idx ? 'ring-2 ring-primary dark:ring-dark-primary' : 'ring-1 ring-surface-container-high dark:ring-dark-surface-container-high'"
+                                    class="flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden transition-all">
+                                <img :src="img.url" :alt="'Imagen ' + (idx+1)" class="w-full h-full object-cover">
+                            </button>
+                        </template>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Product Info -->
+            <div x-data="productDetail()" class="fade-up" style="transition-delay: 0.1s;">
+                <span class="text-xs font-bold text-primary dark:text-dark-primary uppercase tracking-wider">{{ product.category.name }}</span>
+                <h1 class="mt-2 text-3xl md:text-4xl font-headline font-black text-soft-black dark:text-dark-on-surface">{{ product.name }}</h1>
+
+                {% if product.short_desc %}
+                    <p class="mt-3 text-lg product-description">{{ product.short_desc }}</p>
+                {% endif %}
+
+                <!-- Price -->
+                <div class="mt-6 flex items-baseline gap-3">
+                    <span class="text-4xl font-headline font-black product-price">${{ product.base_price|floatformat:0 }}</span>
+                    <span class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">CLP</span>
+                </div>
+
+                <!-- Stock -->
+                <div class="mt-3">
+                    {% if product.stock > 5 %}
+                        <span class="in-stock text-sm">En stock ({{ product.stock }} disponibles)</span>
+                    {% elif product.stock > 0 %}
+                        <span class="low-stock text-sm">Pocas unidades ({{ product.stock }} restantes)</span>
+                    {% else %}
+                        <span class="out-of-stock text-sm">Agotado</span>
+                    {% endif %}
+                </div>
+
+                <!-- Variants -->
+                {% if product.variants.all %}
+                    <div class="mt-6">
+                        <p class="variant-label text-sm mb-3">Variante</p>
+                        <div class="space-y-2">
+                            {% for variant in product.variants.all %}
+                                {% if variant.is_active %}
+                                    <button @click="selectedVariant = {{ variant.id }}"
+                                            :class="selectedVariant === {{ variant.id }} ? 'ring-2 ring-primary dark:ring-dark-primary' : ''"
+                                            class="product-variant-detail w-full text-left flex items-center justify-between transition-all">
+                                        <span>{{ variant.name }}</span>
+                                        {% if variant.price_extra > 0 %}
+                                            <span class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">+${{ variant.price_extra|floatformat:0 }}</span>
+                                        {% endif %}
+                                    </button>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Quantity + Add to cart -->
+                {% if product.stock > 0 %}
+                    <div class="mt-8">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="flex items-center bg-surface-container dark:bg-dark-surface-container-high border border-surface-container-high dark:border-dark-surface-container rounded-xl">
+                                <button @click="quantity = Math.max({{ product.min_order }}, quantity - 1)"
+                                        class="px-4 py-3 text-on-background dark:text-dark-on-background hover:text-primary dark:hover:text-dark-primary transition-colors font-bold">−</button>
+                                <input type="number" x-model="quantity" min="{{ product.min_order }}" max="{{ product.stock }}"
+                                       class="w-14 text-center py-3 font-bold border-0 outline-none ring-0 bg-surface-container dark:bg-dark-surface-container-high text-on-background dark:text-dark-on-background [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                <button @click="quantity = Math.min({{ product.stock }}, quantity + 1)"
+                                        class="px-4 py-3 text-on-background dark:text-dark-on-background hover:text-primary dark:hover:text-dark-primary transition-colors font-bold">+</button>
+                            </div>
+                            {% if product.min_order > 1 %}
+                                <span class="text-xs text-on-surface-variant dark:text-dark-on-surface-variant">Mínimo {{ product.min_order }} {{ product.unit }}</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Feedback messages -->
+                        <p x-show="successMsg" x-text="successMsg" class="text-sm text-success dark:text-dark-success mb-3"></p>
+                        <p x-show="errorMsg" x-text="errorMsg" class="text-sm text-error dark:text-dark-error mb-3"></p>
+
+                        <button @click="addToCart()"
+                                :disabled="adding"
+                                class="add-to-cart-btn w-full py-4 rounded-xl font-bold text-base disabled:opacity-60 transition-all">
+                            <span x-show="!adding">
+                                <span class="material-symbols-outlined align-middle mr-2 text-sm">shopping_cart</span>
+                                Agregar al carrito
+                            </span>
+                            <span x-show="adding">Agregando...</span>
+                        </button>
+                    </div>
+                {% else %}
+                    <div class="mt-8">
+                        <button disabled class="add-to-cart-btn w-full py-4 rounded-xl font-bold text-base opacity-50 cursor-not-allowed">
+                            Agotado
+                        </button>
+                    </div>
+                {% endif %}
+
+                <!-- Description -->
+                {% if product.description %}
+                    <div class="mt-8 pt-8 border-t border-surface-container-high dark:border-dark-surface-container-high">
+                        <h2 class="text-sm font-bold text-soft-black dark:text-dark-on-surface uppercase tracking-wider mb-3">Descripción</h2>
+                        <div class="product-description text-sm leading-relaxed">{{ product.description|linebreaks }}</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        {% if related_products %}
+            <div class="fade-up">
+                <h2 class="text-2xl font-headline font-bold text-soft-black dark:text-dark-on-surface mb-8">Productos relacionados</h2>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {% for rp in related_products %}
+                        <article class="product-card fade-up" style="transition-delay: {{ forloop.counter }}00ms;">
+                            <a href="{% url 'catalog_detail' rp.slug %}" class="block relative aspect-square bg-surface-container dark:bg-dark-surface-container overflow-hidden group">
+                                {% if rp.primary_image %}
+                                    <img src="{{ rp.primary_image.get_url }}" alt="{{ rp.name }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-5xl text-outline-variant dark:text-dark-outline-variant">image</span>
+                                    </div>
+                                {% endif %}
+                            </a>
+                            <div class="p-4">
+                                <h3 class="text-sm font-headline font-bold text-soft-black dark:text-dark-on-surface line-clamp-2">{{ rp.name }}</h3>
+                                <div class="mt-2 flex items-center justify-between">
+                                    <span class="text-base font-headline font-bold product-price">${{ rp.base_price|floatformat:0 }}</span>
+                                    <a href="{% url 'catalog_detail' rp.slug %}" class="text-xs font-bold text-primary dark:text-dark-primary hover:underline">Ver →</a>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{# Data islands: pasan datos del servidor al JS estático sin template tags en JS #}
+<script id="product-data" type="application/json">
+{"id": {{ product.id }}, "stock": {{ product.stock }}}
+</script>
+<script id="product-images" type="application/json">
+[{% for img in product.images.all %}"{{ img.get_url }}"{% if not forloop.last %},{% endif %}{% endfor %}]
+</script>
+<script src="{% static 'js/catalog-detail.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mi Perfil | Tiendita Girasol{% endblock %}
+
+{% block og_title %}Mi Perfil - Tiendita Girasol{% endblock %}
+{% block twitter_title %}Mi Perfil | Tiendita Girasol{% endblock %}
+
+{% block content %}
+<section class="py-32 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen" role="main" aria-label="Mi perfil">
+    <div class="max-w-4xl mx-auto">
+        <article class="bg-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-2xl p-8 md:p-10 mb-8 ambient-shadow" aria-labelledby="profile-heading">
+            <header class="flex flex-col md:flex-row items-center gap-6 mb-8 pb-8 border-b border-surface-container-high dark:border-dark-surface-container-high">
+                <div class="relative">
+                    <img id="avatar-preview" src="{% if user.avatar %}{{ user.avatar.url }}{% else %}https://ui-avatars.com/api/?name={{ user.first_name|default:'U' }}+{{ user.last_name|default:'User' }}&background=6b5b00&color=fff&size=96{% endif %}" alt="Avatar de {{ user.first_name }}"
+                         class="w-24 h-24 rounded-2xl object-cover ambient-shadow"
+                         onerror="this.src='https://ui-avatars.com/api/?name={{ user.first_name|default:'U' }}+{{ user.last_name|default:'User' }}&background=6b5b00&color=fff&size=96'">
+                </div>
+                <div class="text-center md:text-left">
+                    <h1 id="profile-heading" class="text-2xl font-headline font-black text-soft-black dark:text-dark-on-surface">{{ user.first_name }} {{ user.last_name }}</h1>
+                    <p class="text-on-surface-variant dark:text-dark-on-surface-variant font-body">{{ user.email }}</p>
+                    {% if user.phone %}
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant mt-1">
+                        <span class="material-symbols-outlined text-sm align-middle" aria-hidden="true">phone</span>
+                        {{ user.phone }}
+                    </p>
+                    {% endif %}
+                </div>
+            </header>
+
+            <form x-data="profileForm()" @submit.prevent="saveProfile" class="space-y-6" aria-describedby="profile-hint">
+                {% csrf_token %}
+                <fieldset>
+                    <legend class="text-xl font-headline font-bold text-soft-black dark:text-dark-on-surface">Información Personal</legend>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
+                        <div>
+                            <label for="first_name" class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Nombre</label>
+                            <input type="text" id="first_name" name="first_name" x-model="first_name" value="{{ user.first_name }}"
+                                   class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                        </div>
+                        <div>
+                            <label for="last_name" class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Apellido</label>
+                            <input type="text" id="last_name" name="last_name" x-model="last_name" value="{{ user.last_name }}"
+                                   class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Email</label>
+                            <input type="email" id="email" value="{{ user.email }}" disabled
+                                   class="w-full px-4 py-3 rounded-xl bg-surface-container dark:bg-dark-surface-container border-0 text-on-surface-variant dark:text-dark-on-surface-variant cursor-not-allowed"
+                                   aria-describedby="email-disabled">
+                            <p id="email-disabled" class="sr-only">El email no se puede modificar</p>
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Teléfono</label>
+                            <input type="tel" id="phone" name="phone" x-model="phone" value="{{ user.phone|default:'' }}"
+                                   class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Tipo de Cliente</label>
+                        <select x-model="tipo_cliente" @change="toggleEmpresa"
+                                class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                            <option value="PARTICULAR">Particular</option>
+                            <option value="EMPRESA">Empresa</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">RUT</label>
+                        <input type="text" name="rut" x-model="rut" value="{{ user.profile.rut|default:'' }}"
+                               @blur="formatRut"
+                               placeholder="12.345.678-9"
+                               required
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                    </div>
+                </div>
+                <div x-show="tipo_cliente === 'EMPRESA'">
+                    <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Nombre de Empresa</label>
+                    <input type="text" name="empresa" x-model="empresa" value="{{ user.profile.empresa|default:'' }}"
+                           class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Avatar</label>
+                    <input type="file" name="avatar" @change="uploadAvatar" accept="image/*"
+                           class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary file:text-white file:font-bold file:cursor-pointer">
+                </div>
+
+                <div x-show="profileMsg" :class="profileError ? 'bg-error/10 dark:bg-dark-error/20 text-error dark:text-dark-error' : 'bg-tertiary-container/60 dark:bg-tertiary/20 text-tertiary'" class="p-4 rounded-xl text-sm" x-text="profileMsg"></div>
+
+                <button type="submit" :disabled="saving"
+                        :class="saving ? 'opacity-50 cursor-not-allowed' : 'hover:brightness-110'"
+                        class="px-8 py-3 text-sm font-bold text-white sunflower-gradient rounded-xl ambient-shadow transition-all">
+                    <span x-show="!saving">Guardar Cambios</span>
+                    <span x-show="saving">Guardando...</span>
+                </button>
+            </form>
+        </div>
+
+        {% if user.profile %}
+        <div class="bg-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-2xl p-8 md:p-10 mb-8 ambient-shadow">
+            <h2 class="text-xl font-headline font-bold text-soft-black dark:text-dark-on-surface mb-6">Datos de Envío</h2>
+            <form x-data="addressForm()" @submit.prevent="saveAddress" class="space-y-5">
+                {% csrf_token %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Ciudad/Comuna</label>
+                        <input type="text" name="ciudad" x-model="ciudad" value="{{ user.profile.ciudad|default:'' }}"
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Región</label>
+                        <select x-model="region"
+                                class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                            <option value="">Selecciona una región</option>
+                            <option value="Arica y Parinacota">Arica y Parinacota</option>
+                            <option value="Tarapacá">Tarapacá</option>
+                            <option value="Antofagasta">Antofagasta</option>
+                            <option value="Atacama">Atacama</option>
+                            <option value="Coquimbo">Coquimbo</option>
+                            <option value="Valparaíso">Valparaíso</option>
+                            <option value="Metropolitana de Santiago">Metropolitana de Santiago</option>
+                            <option value="O'Higgins">O'Higgins</option>
+                            <option value="Maule">Maule</option>
+                            <option value="Ñuble">Ñuble</option>
+                            <option value="Biobío">Biobío</option>
+                            <option value="La Araucanía">La Araucanía</option>
+                            <option value="Los Ríos">Los Ríos</option>
+                            <option value="Los Lagos">Los Lagos</option>
+                            <option value="Aysén">Aysén</option>
+                            <option value="Magallanes">Magallanes</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Dirección</label>
+                    <input type="text" name="direccion" x-model="direccion" value="{{ user.profile.direccion|default:'' }}"
+                           placeholder="Calle, número, depto, etc."
+                           class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                </div>
+                <div x-show="addrMsg" :class="addrError ? 'bg-error/10 dark:bg-dark-error/20 text-error dark:text-dark-error' : 'bg-tertiary-container/60 dark:bg-tertiary/20 text-tertiary'" class="p-4 rounded-xl text-sm" x-text="addrMsg"></div>
+                <button type="submit" :disabled="addrSaving"
+                        :class="addrSaving ? 'opacity-50 cursor-not-allowed' : 'hover:brightness-110'"
+                        class="px-8 py-3 text-sm font-bold text-white sunflower-gradient rounded-xl ambient-shadow transition-all">
+                    <span x-show="!addrSaving">Guardar Dirección</span>
+                    <span x-show="addrSaving">Guardando...</span>
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="bg-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-2xl p-8 md:p-10 ambient-shadow">
+            <h2 class="text-xl font-headline font-bold text-soft-black dark:text-dark-on-surface mb-6">Cambiar Contraseña</h2>
+            <form x-data="passwordForm()" @submit.prevent="changePassword" class="space-y-5">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Contraseña Actual</label>
+                    <input type="password" name="current_password" x-model="current_password" required
+                           class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Nueva Contraseña</label>
+                        <input type="password" name="new_password" x-model="new_password" required
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-soft-black dark:text-dark-on-surface mb-1">Confirmar Nueva Contraseña</label>
+                        <input type="password" name="new_password2" x-model="new_password2" required
+                               class="w-full px-4 py-3 rounded-xl bg-surface-container-high dark:bg-dark-surface-container-high border-0 text-on-background dark:text-dark-on-background focus:ring-2 focus:ring-primary transition-all ghost-border">
+                    </div>
+                </div>
+                <div x-show="pwMsg" :class="pwError ? 'bg-error/10 dark:bg-dark-error/20 text-error dark:text-dark-error' : 'bg-tertiary-container/60 dark:bg-tertiary/20 text-tertiary'" class="p-4 rounded-xl text-sm" x-text="pwMsg"></div>
+                <button type="submit" :disabled="pwSaving"
+                        :class="pwSaving ? 'opacity-50 cursor-not-allowed' : 'hover:brightness-110'"
+                        class="px-8 py-3 text-sm font-bold text-white sunflower-gradient rounded-xl ambient-shadow transition-all">
+                    <span x-show="!pwSaving">Cambiar Contraseña</span>
+                    <span x-show="pwSaving">Cambiando...</span>
+                </button>
+            </form>
+        </div>
+
+        {% if recent_orders %}
+        <div class="bg-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-2xl p-8 md:p-10 mt-8 ambient-shadow">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-headline font-bold text-soft-black dark:text-dark-on-surface">Pedidos Recientes</h2>
+                <a href="{% url 'my_orders' %}" class="text-sm font-bold text-primary hover:underline">Ver todos</a>
+            </div>
+            <div class="space-y-4">
+                {% for order in recent_orders %}
+                <div class="flex items-center justify-between p-4 bg-surface-container dark:bg-dark-surface-container rounded-xl">
+                    <div>
+                        <p class="font-headline font-bold text-soft-black dark:text-dark-on-surface">{{ order.order_number }}</p>
+                        <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">{{ order.created_at|date:"d M Y" }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-headline font-bold text-primary">${{ order.total|floatformat:0 }}</p>
+                        <span class="inline-block px-3 py-1 text-xs font-bold rounded-full
+                            {% if order.status == 'PENDING' %}bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400
+                            {% elif order.status == 'CONFIRMED' %}bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400
+                            {% elif order.status == 'PROCESSING' %}bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400
+                            {% elif order.status == 'SHIPPED' %}bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400
+                            {% elif order.status == 'DELIVERED' %}bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400
+                            {% elif order.status == 'CANCELLED' %}bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400
+                            {% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{# Data islands: pasan datos del usuario al JS estático sin template tags en JS #}
+<script id="profile-data" type="application/json">
+{"first_name": "{{ user.first_name|escapejs }}", "last_name": "{{ user.last_name|escapejs }}", "phone": "{{ user.phone|default:''|escapejs }}", "tipo_cliente": "{{ user.profile.tipo_cliente|default:'PARTICULAR'|escapejs }}", "empresa": "{{ user.profile.empresa|default:''|escapejs }}", "rut": "{{ user.profile.rut|default:''|escapejs }}"}
+</script>
+<script id="address-data" type="application/json">
+{"ciudad": "{{ user.profile.ciudad|default:''|escapejs }}", "direccion": "{{ user.profile.direccion|default:''|escapejs }}", "region": "{{ user.profile.region|default:''|escapejs }}"}
+</script>
+<script src="{% static 'js/profile.js' %}"></script>
+{% endblock %}

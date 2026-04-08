@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pedido {{ order.order_number }} | Tiendita Girasol{% endblock %}
+
+{% block og_title %}Pedido {{ order.order_number }} - Tiendita Girasol{% endblock %}
+{% block twitter_title %}Pedido {{ order.order_number }} | Tiendita Girasol{% endblock %}
+
+{% block content %}
+<section class="py-32 px-4 md:px-8 bg-surface dark:bg-dark-surface min-h-screen" role="main" aria-label="Detalle del pedido">
+    <div class="max-w-4xl mx-auto">
+        <nav class="flex items-center gap-2 text-sm text-on-surface-variant dark:text-dark-on-surface-variant mb-8 fade-up" aria-label="Breadcrumb">
+            <a href="{% url 'my_orders' %}" class="hover:text-primary dark:hover:text-dark-primary transition-colors" aria-label="Mis pedidos">Mis Pedidos</a>
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span>
+            <span class="text-soft-black font-bold" aria-current="page">{{ order.order_number }}</span>
+        </nav>
+
+        <article class="bg-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-2xl p-8 md:p-10 mb-8 ambient-shadow fade-up" aria-labelledby="order-heading">
+            <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8 pb-8 border-b border-surface-container-high dark:border-dark-surface-container-high">
+                <div>
+                    <h1 id="order-heading" class="text-3xl font-headline font-black text-soft-black">{{ order.order_number }}</h1>
+                    <p class="text-on-surface-variant dark:text-dark-on-surface-variant mt-1">{{ order.created_at|date:"d M Y, H:i" }}</p>
+                </div>
+                <span class="inline-block px-4 py-2 text-sm font-bold rounded-full self-start
+                    {% if order.status == 'PENDING' %}bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400
+                    {% elif order.status == 'CONFIRMED' %}bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400
+                    {% elif order.status == 'PROCESSING' %}bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400
+                    {% elif order.status == 'SHIPPED' %}bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400
+                    {% elif order.status == 'DELIVERED' %}bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300
+                    {% elif order.status == 'CANCELLED' %}bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400
+                    {% endif %}"
+                    role="status" aria-label="Estado del pedido: {{ order.get_status_display }}">
+                    {{ order.get_status_display }}
+                </span>
+            </header>
+
+            <h2 class="text-xl font-headline font-bold text-soft-black mb-4">Productos</h2>
+            <ul class="space-y-4 mb-8" role="list" aria-label="Lista de productos del pedido">
+                {% for item in order.items.all %}
+                <li class="flex items-center justify-between p-4 bg-surface-container dark:bg-dark-surface-container rounded-xl">
+                    <div class="flex items-center gap-4">
+                        {% if item.product.primary_image %}
+                        <img src="{{ item.product.primary_image.get_url }}" alt="{{ item.product.name }}" class="w-16 h-16 object-cover rounded-lg">
+                        {% else %}
+                        <div class="w-16 h-16 rounded-lg bg-surface-container-high dark:bg-dark-surface-container-high flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl text-outline-variant dark:text-dark-on-surface-variant" aria-hidden="true">image</span>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <p class="font-headline font-bold text-soft-black">{{ item.product.name }}</p>
+                            <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">
+                                {% if item.variant %}{{ item.variant.name }}{% else %}Estándar{% endif %}
+                                &middot; Cantidad: {{ item.quantity }}
+                            </p>
+                        </div>
+                    </div>
+                    <p class="font-headline font-bold text-primary dark:text-dark-primary" aria-label="Subtotal: ${{ item.subtotal|floatformat:0 }}">${{ item.subtotal|floatformat:0 }}</p>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <section class="p-6 bg-surface-container dark:bg-dark-surface-container rounded-xl" aria-labelledby="payment-heading">
+                    <h3 id="payment-heading" class="font-headline font-bold text-soft-black mb-3">
+                        <span class="material-symbols-outlined text-lg align-middle mr-1" aria-hidden="true">payments</span>
+                        Información de Pago
+                    </h3>
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">Método: <span class="font-bold text-soft-black">{{ order.get_payment_method_display }}</span></p>
+                    {% if order.receipt %}
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant mt-2">
+                        Comprobante: <span class="font-bold text-tertiary">
+                            <span class="material-symbols-outlined text-sm align-middle" aria-hidden="true">check_circle</span>
+                            Adjunto
+                        </span>
+                    </p>
+                    {% else %}
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant mt-2">
+                        Comprobante: <span class="font-bold text-yellow-600 dark:text-yellow-400">
+                            <span class="material-symbols-outlined text-sm align-middle" aria-hidden="true">pending</span>
+                            No adjunto
+                        </span>
+                    </p>
+                    {% endif %}
+                </section>
+                <section class="p-6 bg-surface-container dark:bg-dark-surface-container rounded-xl" aria-labelledby="shipping-heading">
+                    <h3 id="shipping-heading" class="font-headline font-bold text-soft-black mb-3">
+                        <span class="material-symbols-outlined text-lg align-middle mr-1" aria-hidden="true">local_shipping</span>
+                        Información de Envío
+                    </h3>
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">{{ order.shipping_address }}</p>
+                    <p class="text-sm text-on-surface-variant dark:text-dark-on-surface-variant">{{ order.shipping_city }}</p>
+                </section>
+            </div>
+
+            <div class="mt-8 p-6 bg-surface-container dark:bg-dark-surface-container rounded-xl" aria-labelledby="total-heading">
+                <h3 id="total-heading" class="sr-only">Resumen de totales</h3>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-on-surface-variant dark:text-dark-on-surface-variant">Subtotal</span>
+                        <span class="font-bold text-soft-black">${{ order.subtotal|floatformat:0 }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-on-surface-variant dark:text-dark-on-surface-variant">Envío</span>
+                        <span class="font-bold text-soft-black">${{ order.shipping_cost|default:0|floatformat:0 }}</span>
+                    </div>
+                    <div class="pt-3 border-t border-surface-container-high dark:border-dark-surface-container-high flex justify-between">
+                        <span class="font-headline font-bold text-lg text-soft-black">Total</span>
+                        <span class="font-headline font-extrabold text-2xl text-primary dark:text-dark-primary">${{ order.total|floatformat:0 }}</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}
